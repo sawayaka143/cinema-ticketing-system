@@ -1,0 +1,428 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1020" width="1520" height="1020">
+  <rect width="1520" height="1020" fill="#ffffff"/>
+  <text x="30" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#0f172a">Cinema Ticketing System — Entity-Relationship Diagram (ERD)</text>
+  <text x="30" y="53" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b">14 Tables, 3 Views — Updated from Task 09 to match docs/schema-decisions.md &amp; Alembic migrations</text>
+  <g>
+  <path d="M 145 144 L 145 144 L 145 190 L 145 190" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="117" y="157" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="145" y="169" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g><g>
+  <path d="M 145 315 L 145 315 L 145 264 L 145 264" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="117" y="279" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="145" y="291" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g><g>
+  <path d="M 280 410 L 327 410 L 327 410 L 375 410" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="299" y="400" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="327" y="412" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g><g>
+  <path d="M 270 625 L 322 625 L 322 460 L 375 460" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="294" y="530" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="322" y="542" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g><g>
+  <path d="M 150 679 L 150 679 L 150 725 L 150 725" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="122" y="692" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="150" y="704" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g><g>
+  <path d="M 640 120 L 680 120 L 680 120 L 720 120" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="652" y="110" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="680" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g><g>
+  <path d="M 640 190 L 680 190 L 680 315 L 720 315" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="652" y="240" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="680" y="252" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:0..M</text>
+</g><g>
+  <path d="M 1110 140 L 1057 140 L 1057 335 L 1005 335" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="1030" y="228" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="1058" y="240" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:0..M</text>
+</g><g>
+  <path d="M 1247 224 L 1247 224 L 1247 520 L 1247 520" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="1219" y="362" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="1247" y="374" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g><g>
+  <path d="M 1005 370 L 1057 370 L 1057 370 L 1110 370" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="1029" y="360" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="1057" y="372" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g><g>
+  <path d="M 850 483 L 850 483 L 850 520 L 850 520" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="822" y="491" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="850" y="503" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g><g>
+  <path d="M 630 450 L 675 450 L 675 565 L 720 565" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="647" y="498" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="675" y="510" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g><g><path d="M 280 800 L 325 800 L 325 753 L 675 753 L 675 620 L 720 620" fill="none" stroke="#64748b" stroke-width="1.4"/><rect x="472" y="743" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/><text x="500" y="755" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text></g><g>
+  <path d="M 630 665 L 675 665 L 675 600 L 720 600" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="647" y="622" width="56" height="16" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="675" y="634" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#334155">1:M</text>
+</g>
+  <g transform="translate(30,70)">
+  <rect x="0" y="0" width="235" height="74" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h223 a6,6 0 0,1 6,6 v22 h-235 z" fill="#0f766e"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">GENRE</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">genre_id</text>
+  <text x="227" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="233" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">name</text>
+  <text x="227" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(30)</text>
+</g><g transform="translate(30,190)">
+  <rect x="0" y="0" width="235" height="74" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h223 a6,6 0 0,1 6,6 v22 h-235 z" fill="#0f766e"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">MOVIE_GENRE</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK,FK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">movie_id</text>
+  <text x="227" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="233" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK,FK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">genre_id</text>
+  <text x="227" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+</g><g transform="translate(30,315)">
+  <rect x="0" y="0" width="250" height="214" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h238 a6,6 0 0,1 6,6 v22 h-250 z" fill="#0f766e"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">MOVIE</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">movie_id</text>
+  <text x="242" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="248" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">title</text>
+  <text x="242" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(150)</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">description</text>
+  <text x="242" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <rect x="1" y="88" width="248" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">poster_url</text>
+  <text x="242" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">duration_min</text>
+  <text x="242" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">int</text>
+  <rect x="1" y="128" width="248" height="20" fill="#f8fafc"/>
+  <text x="8" y="142" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">min_age</text>
+  <text x="242" y="142" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">int</text>
+  <text x="8" y="162" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">release_year</text>
+  <text x="242" y="162" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">int</text>
+  <rect x="1" y="168" width="248" height="20" fill="#f8fafc"/>
+  <text x="8" y="182" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">is_active</text>
+  <text x="242" y="182" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">boolean</text>
+  <text x="8" y="202" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">created_at</text>
+  <text x="242" y="202" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+</g><g transform="translate(30,585)">
+  <rect x="0" y="0" width="240" height="94" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h228 a6,6 0 0,1 6,6 v22 h-240 z" fill="#0f766e"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">HALL</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">hall_id</text>
+  <text x="232" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="238" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">name</text>
+  <text x="232" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(30)</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">hall_type</text>
+  <text x="232" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text (2D/3D/IMAX)</text>
+</g><g transform="translate(30,725)">
+  <rect x="0" y="0" width="250" height="174" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h238 a6,6 0 0,1 6,6 v22 h-250 z" fill="#0f766e"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">SEAT</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">seat_id</text>
+  <text x="242" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="248" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">hall_id</text>
+  <text x="242" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">row_label</text>
+  <text x="242" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(2)</text>
+  <rect x="1" y="88" width="248" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">seat_number</text>
+  <text x="242" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">int</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">seat_type</text>
+  <text x="242" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <rect x="1" y="128" width="248" height="20" fill="#f8fafc"/>
+  <text x="8" y="142" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">grid_row</text>
+  <text x="242" y="142" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">int</text>
+  <text x="8" y="162" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">grid_col</text>
+  <text x="242" y="162" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">int</text>
+</g><g transform="translate(375,360)">
+  <rect x="0" y="0" width="255" height="174" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h243 a6,6 0 0,1 6,6 v22 h-255 z" fill="#1d4ed8"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">SCREENING</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">screening_id</text>
+  <text x="247" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="253" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">movie_id</text>
+  <text x="247" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK</text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">hall_id</text>
+  <text x="247" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="88" width="253" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">start_time</text>
+  <text x="247" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">end_time</text>
+  <text x="247" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+  <rect x="1" y="128" width="253" height="20" fill="#f8fafc"/>
+  <text x="8" y="142" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">base_price</text>
+  <text x="247" y="142" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">numeric(8,2)</text>
+  <text x="8" y="162" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">created_at</text>
+  <text x="247" y="162" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+</g><g transform="translate(375,610)">
+  <rect x="0" y="0" width="255" height="134" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h243 a6,6 0 0,1 6,6 v22 h-255 z" fill="#1d4ed8"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">TICKET_TYPE</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">ticket_type_id</text>
+  <text x="247" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="253" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">name</text>
+  <text x="247" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(30)</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">discount_pct</text>
+  <text x="247" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">numeric(5,2)</text>
+  <rect x="1" y="88" width="253" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">max_age</text>
+  <text x="247" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">int</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">staff_only</text>
+  <text x="247" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">boolean</text>
+</g><g transform="translate(720,520)">
+  <rect x="0" y="0" width="260" height="154" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h248 a6,6 0 0,1 6,6 v22 h-260 z" fill="#1d4ed8"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">TICKET</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">ticket_id</text>
+  <text x="252" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="258" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">booking_id</text>
+  <text x="252" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK,UK</text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">screening_id</text>
+  <text x="252" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="88" width="258" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK,UK</text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">seat_id</text>
+  <text x="252" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK</text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">ticket_type_id</text>
+  <text x="252" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="128" width="258" height="20" fill="#f8fafc"/>
+  <text x="8" y="142" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">price</text>
+  <text x="252" y="142" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">numeric(8,2)</text>
+</g><g transform="translate(375,70)">
+  <rect x="0" y="0" width="265" height="194" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h253 a6,6 0 0,1 6,6 v22 h-265 z" fill="#1e3a5f"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">CUSTOMER</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">customer_id</text>
+  <text x="257" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="263" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">auth_user_id</text>
+  <text x="257" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">uuid -> auth.users</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">full_name</text>
+  <text x="257" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(100)</text>
+  <rect x="1" y="88" width="263" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">email</text>
+  <text x="257" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(100)</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">phone</text>
+  <text x="257" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(20)</text>
+  <rect x="1" y="128" width="263" height="20" fill="#f8fafc"/>
+  <text x="8" y="142" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">city</text>
+  <text x="257" y="142" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(60)</text>
+  <text x="8" y="162" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">avatar_url</text>
+  <text x="257" y="162" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <rect x="1" y="168" width="263" height="20" fill="#f8fafc"/>
+  <text x="8" y="182" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">created_at</text>
+  <text x="257" y="182" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+</g><g transform="translate(720,70)">
+  <rect x="0" y="0" width="265" height="194" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h253 a6,6 0 0,1 6,6 v22 h-265 z" fill="#1e3a5f"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">SAVED_CARD</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">card_id</text>
+  <text x="257" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="263" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">customer_id</text>
+  <text x="257" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">brand</text>
+  <text x="257" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <rect x="1" y="88" width="263" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">last4</text>
+  <text x="257" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">char(4)</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">cardholder_name</text>
+  <text x="257" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(100)</text>
+  <rect x="1" y="128" width="263" height="20" fill="#f8fafc"/>
+  <text x="8" y="142" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">exp_month / year</text>
+  <text x="257" y="142" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">smallint</text>
+  <text x="8" y="162" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">is_default</text>
+  <text x="257" y="162" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">boolean</text>
+  <rect x="1" y="168" width="263" height="20" fill="#f8fafc"/>
+  <text x="8" y="182" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">created_at</text>
+  <text x="257" y="182" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+</g><g transform="translate(720,275)">
+  <rect x="0" y="0" width="285" height="214" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h273 a6,6 0 0,1 6,6 v22 h-285 z" fill="#7c2d12"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">BOOKING</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">booking_id</text>
+  <text x="277" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="283" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">customer_id</text>
+  <text x="277" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint (null)</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK</text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">sold_by_staff_id</text>
+  <text x="277" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint (null)</text>
+  <rect x="1" y="88" width="283" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">booking_time</text>
+  <text x="277" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">status</text>
+  <text x="277" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <rect x="1" y="128" width="283" height="20" fill="#f8fafc"/>
+  <text x="8" y="142" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">hold_expires_at</text>
+  <text x="277" y="142" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+  <text x="8" y="162" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">qr_token</text>
+  <text x="277" y="162" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <rect x="1" y="168" width="283" height="20" fill="#f8fafc"/>
+  <text x="8" y="182" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">payment_token</text>
+  <text x="277" y="182" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <text x="8" y="202" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">checked_in_at</text>
+  <text x="277" y="202" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+</g><g transform="translate(1110,275)">
+  <rect x="0" y="0" width="275" height="194" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h263 a6,6 0 0,1 6,6 v22 h-275 z" fill="#7c2d12"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">PAYMENT</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">payment_id</text>
+  <text x="267" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="273" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">booking_id</text>
+  <text x="267" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">amount</text>
+  <text x="267" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">numeric(10,2)</text>
+  <rect x="1" y="88" width="273" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">method</text>
+  <text x="267" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text (card/kaspi/cash)</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">status</text>
+  <text x="267" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <rect x="1" y="128" width="273" height="20" fill="#f8fafc"/>
+  <text x="8" y="142" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">provider_ref</text>
+  <text x="267" y="142" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <text x="8" y="162" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">created_at</text>
+  <text x="267" y="162" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+  <rect x="1" y="168" width="273" height="20" fill="#f8fafc"/>
+  <text x="8" y="182" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">paid_at / refunded_at</text>
+  <text x="267" y="182" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+</g><g transform="translate(1110,70)">
+  <rect x="0" y="0" width="275" height="154" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h263 a6,6 0 0,1 6,6 v22 h-275 z" fill="#4c1d95"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">STAFF</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">staff_id</text>
+  <text x="267" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="273" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b">UK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">auth_user_id</text>
+  <text x="267" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">uuid -> auth.users</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">full_name</text>
+  <text x="267" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">varchar(100)</text>
+  <rect x="1" y="88" width="273" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">role</text>
+  <text x="267" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text (cashier/mgr/admin)</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">is_active</text>
+  <text x="267" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">boolean</text>
+  <rect x="1" y="128" width="273" height="20" fill="#f8fafc"/>
+  <text x="8" y="142" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">created_at</text>
+  <text x="267" y="142" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+</g><g transform="translate(1110,520)">
+  <rect x="0" y="0" width="275" height="174" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M0,6 a6,6 0 0,1 6,-6 h263 a6,6 0 0,1 6,6 v22 h-275 z" fill="#4c1d95"/>
+  <text x="10" y="19" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">AUDIT_LOG</text>
+  <text x="8" y="42" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#b45309">PK</text>
+  <text x="50" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">audit_id</text>
+  <text x="267" y="42" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="48" width="273" height="20" fill="#f8fafc"/>
+  <text x="8" y="62" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#0369a1">FK</text>
+  <text x="50" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">staff_id</text>
+  <text x="267" y="62" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <text x="8" y="82" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">action</text>
+  <text x="267" y="82" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <rect x="1" y="88" width="273" height="20" fill="#f8fafc"/>
+  <text x="8" y="102" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">table_name</text>
+  <text x="267" y="102" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">text</text>
+  <text x="8" y="122" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">row_id</text>
+  <text x="267" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">bigint</text>
+  <rect x="1" y="128" width="273" height="20" fill="#f8fafc"/>
+  <text x="8" y="142" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">details</text>
+  <text x="267" y="142" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">jsonb</text>
+  <text x="8" y="162" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#64748b"></text>
+  <text x="50" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">created_at</text>
+  <text x="267" y="162" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#64748b">timestamptz</text>
+</g>
+  
+<g transform="translate(375, 775)">
+  <rect x="0" y="0" width="1010" height="215" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="18" y="26" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">SQL Views, Constraints &amp; Security Rules (docs/schema-decisions.md)</text>
+  <text x="18" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Views:  booking_total (SUM ticket.price per booking)  |  hall_capacity (COUNT seats per hall)  |  screening_report (7-day occupancy % &amp; revenue)</text>
+  <text x="18" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Concurrency &amp; Integrity:  UNIQUE(screening_id, seat_id) on TICKET prevents double booking;  EXCLUDE USING gist prevents overlapping screenings in one hall.</text>
+  <text x="18" y="100" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Hold Expiry:  pg_cron job + lazy backend check expire pending bookings after 10 minutes and delete their held TICKET rows.</text>
+  <text x="18" y="124" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Trigger &amp; Partial Indexes:  DB trigger enforces seat.hall_id = screening.hall_id;  at most 1 default SAVED_CARD per customer;  at most 1 paid/refunded PAYMENT per booking.</text>
+  <text x="18" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Row-Level Security (RLS):  Enabled on all 14 tables with zero browser policies; all queries and mutations pass exclusively through FastAPI.</text>
+  <text x="18" y="180" font-family="Consolas, monospace" font-size="11" fill="#64748b">Legend:   PK = Primary Key   |   FK = Foreign Key   |   UK = Unique Constraint   |   Supabase Postgres 16 (prod &amp; dev)</text>
+</g>
+
+</svg>
