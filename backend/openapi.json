@@ -436,6 +436,18 @@
       },
       "CustomerCreate": {
         "properties": {
+          "avatar_original_url": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Original Url"
+          },
           "avatar_url": {
             "anyOf": [
               {
@@ -491,6 +503,17 @@
       },
       "CustomerOut": {
         "properties": {
+          "avatar_original_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Original Url"
+          },
           "avatar_url": {
             "anyOf": [
               {
@@ -543,13 +566,26 @@
           "email",
           "phone",
           "city",
-          "avatar_url"
+          "avatar_url",
+          "avatar_original_url"
         ],
         "title": "CustomerOut",
         "type": "object"
       },
       "CustomerUpdate": {
         "properties": {
+          "avatar_original_url": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Original Url"
+          },
           "avatar_url": {
             "anyOf": [
               {
@@ -3682,8 +3718,24 @@
     },
     "/api/me/avatar": {
       "post": {
-        "description": "Upload a profile avatar (JPEG, PNG or WebP, up to 2 MB). Returns the public URL.",
+        "description": "Upload a cropped (up to 2 MB) or original (up to 5 MB) profile avatar image.",
         "operationId": "upload_avatar_api_me_avatar_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "cropped",
+              "enum": [
+                "cropped",
+                "original"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "image/jpeg": {
@@ -3717,6 +3769,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [

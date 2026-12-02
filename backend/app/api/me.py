@@ -31,10 +31,14 @@ router = APIRouter(tags=["me"])
 SessionDep = Annotated[Session, Depends(get_session)]
 
 AVATAR_MAX_BYTES = 2 * 1024 * 1024
+AVATAR_ORIGINAL_MAX_BYTES = 5 * 1024 * 1024
 MAX_AVATAR_URL_LEN = 200_000
 _AVATAR_RE = re.compile(
     r"^(preset:[a-z0-9_-]{1,30}|https://\S+|data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$"
 )
+_AVATAR_ORIGINAL_RE = re.compile(r"^https://\S+$")
+
+AvatarKind = Literal["cropped", "original"]
 
 
 class AvatarOut(BaseModel):
@@ -48,6 +52,7 @@ class CustomerOut(BaseModel):
     phone: str | None
     city: str | None
     avatar_url: str | None
+    avatar_original_url: str | None
 
 
 class StaffOut(BaseModel):
@@ -73,6 +78,7 @@ class CustomerCreate(BaseModel):
     )
     city: str | None = Field(default=None, max_length=60)
     avatar_url: str | None = Field(default=None, max_length=MAX_AVATAR_URL_LEN)
+    avatar_original_url: str | None = Field(default=None, max_length=MAX_AVATAR_URL_LEN)
 
 
 class CustomerUpdate(BaseModel):
@@ -84,6 +90,7 @@ class CustomerUpdate(BaseModel):
     )
     city: str | None = Field(default=None, max_length=60)
     avatar_url: str | None = Field(default=None, max_length=MAX_AVATAR_URL_LEN)
+    avatar_original_url: str | None = Field(default=None, max_length=MAX_AVATAR_URL_LEN)
 
 
 def _validate_avatar(raw: str | None) -> str | None:
@@ -98,6 +105,24 @@ def _validate_avatar(raw: str | None) -> str | None:
             "Avatar must be a preset key, https:// URL, or PNG/JPEG/WebP data URL under 200 KB",
         )
     return val
+
+
+def _validate_avatar_original(raw: str | None) -> str | None:
+    if raw is None:
+        return None
+    val = raw.strip()
+    if not val:
+        return None
+    if len(val) > MAX_AVATAR_URL_LEN or not _AVATAR_ORIGINAL_RE.match(val):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Original avatar must be an https:// URL",
+        )
+    return val
+
+
+def _is_custom_avatar(avatar_url: str | None) -> bool:
+    return bool(avatar_url and not avatar_url.startswith("preset:"))
 
 
 def _normalize_optional_phone(raw: str | None) -> str | None:
@@ -117,6 +142,7 @@ def _customer_out(c: Customer) -> CustomerOut:
         phone=c.phone,
         city=c.city,
         avatar_url=c.avatar_url,
+        avatar_original_url=c.avatar_original_url,
     )
 
 
@@ -146,6 +172,11 @@ def create_customer(body: CustomerCreate, user: CurrentUserDep, db: SessionDep) 
     phone = _normalize_optional_phone(body.phone)
     city = body.city.strip() if body.city and body.city.strip() else None
     avatar_url = _validate_avatar(body.avatar_url)
+    avatar_original_url = (
+        _validate_avatar_original(body.avatar_original_url)
+        if _is_custom_avatar(avatar_url)
+        else None
+    )
     customer = Customer(
         auth_user_id=user.id,
         full_name=name,
@@ -153,6 +184,7 @@ def create_customer(body: CustomerCreate, user: CurrentUserDep, db: SessionDep) 
         phone=phone,
         city=city,
         avatar_url=avatar_url,
+        avatar_original_url=avatar_original_url,
     )
     db.add(customer)
     try:
@@ -174,6 +206,7 @@ def update_customer(body: CustomerUpdate, user: CurrentUserDep, db: SessionDep) 
 
     fields = body.model_fields_set
     old_avatar = customer.avatar_url
+    old_original = customer.avatar_original_url
     if "full_name" in fields:
         name = (body.full_name or "").strip()
         if not name:
@@ -185,6 +218,10 @@ def update_customer(body: CustomerUpdate, user: CurrentUserDep, db: SessionDep) 
         customer.city = body.city.strip() if body.city and body.city.strip() else None
     if "avatar_url" in fields:
         customer.avatar_url = _validate_avatar(body.avatar_url)
+    if "avatar_original_url" in fields:
+        customer.avatar_original_url = _validate_avatar_original(body.avatar_original_url)
+    if not _is_custom_avatar(customer.avatar_url):
+        customer.avatar_original_url = None
     if user.email and customer.email != user.email:
         customer.email = user.email
 
@@ -195,8 +232,11 @@ def update_customer(body: CustomerUpdate, user: CurrentUserDep, db: SessionDep) 
         raise HTTPException(
             status.HTTP_409_CONFLICT, "That email is already linked to another customer profile"
         ) from exc
-    if "avatar_url" in fields and old_avatar and old_avatar != customer.avatar_url:
-        delete_object_by_url(get_settings().avatar_bucket, old_avatar)
+    bucket = get_settings().avatar_bucket
+    if old_avatar and old_avatar != customer.avatar_url:
+        delete_object_by_url(bucket, old_avatar)
+    if old_original and old_original != customer.avatar_original_url:
+        delete_object_by_url(bucket, old_original)
     return _customer_out(customer)
 
 
@@ -218,16 +258,22 @@ def put_avatar_object(path: str, content: bytes, content_type: str) -> str:
         }
     },
 )
-async def upload_avatar(request: Request, user: CurrentUserDep) -> AvatarOut:
-    """Upload a profile avatar (JPEG, PNG or WebP, up to 2 MB). Returns the public URL."""
+async def upload_avatar(
+    request: Request,
+    user: CurrentUserDep,
+    kind: AvatarKind = "cropped",
+) -> AvatarOut:
+    """Upload a cropped (up to 2 MB) or original (up to 5 MB) profile avatar image."""
     s = get_settings()
     if not (s.supabase_url and s.supabase_storage_key):
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             "Avatar upload isn't set up (SUPABASE_STORAGE_KEY). Pick a preset icon instead.",
         )
-    content, mime_type, ext = await read_image_body(request, AVATAR_MAX_BYTES, "2 MB")
-    path = f"{user.id}/{uuid.uuid4().hex}.{ext}"
+    max_bytes = AVATAR_ORIGINAL_MAX_BYTES if kind == "original" else AVATAR_MAX_BYTES
+    max_label = "5 MB" if kind == "original" else "2 MB"
+    content, mime_type, ext = await read_image_body(request, max_bytes, max_label)
+    path = f"{user.id}/{kind}/{uuid.uuid4().hex}.{ext}"
     try:
         url = put_avatar_object(path, content, mime_type)
     except StorageError as exc:

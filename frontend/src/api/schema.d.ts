@@ -503,7 +503,7 @@ export interface paths {
         put?: never;
         /**
          * Upload Avatar
-         * @description Upload a profile avatar (JPEG, PNG or WebP, up to 2 MB). Returns the public URL.
+         * @description Upload a cropped (up to 2 MB) or original (up to 5 MB) profile avatar image.
          */
         post: operations["upload_avatar_api_me_avatar_post"];
         delete?: never;
@@ -927,6 +927,8 @@ export interface components {
         };
         /** CustomerCreate */
         CustomerCreate: {
+            /** Avatar Original Url */
+            avatar_original_url?: string | null;
             /** Avatar Url */
             avatar_url?: string | null;
             /** City */
@@ -942,6 +944,8 @@ export interface components {
         };
         /** CustomerOut */
         CustomerOut: {
+            /** Avatar Original Url */
+            avatar_original_url: string | null;
             /** Avatar Url */
             avatar_url: string | null;
             /** City */
@@ -957,6 +961,8 @@ export interface components {
         };
         /** CustomerUpdate */
         CustomerUpdate: {
+            /** Avatar Original Url */
+            avatar_original_url?: string | null;
             /** Avatar Url */
             avatar_url?: string | null;
             /** City */
@@ -2496,7 +2502,9 @@ export interface operations {
     };
     upload_avatar_api_me_avatar_post: {
         parameters: {
-            query?: never;
+            query?: {
+                kind?: "cropped" | "original";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2516,6 +2524,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AvatarOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

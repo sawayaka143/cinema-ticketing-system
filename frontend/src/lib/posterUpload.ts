@@ -3,7 +3,10 @@ import { ApiError } from "./useApi";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const POSTER_MAX_BYTES = 4 * 1024 * 1024;
-const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+const AVATAR_CROPPED_MAX_BYTES = 2 * 1024 * 1024;
+const AVATAR_ORIGINAL_MAX_BYTES = 5 * 1024 * 1024;
+
+export type AvatarUploadKind = "cropped" | "original";
 
 async function uploadImage(
   endpoint: string,
@@ -39,7 +42,9 @@ export function uploadPoster(file: File): Promise<string> {
   return uploadImage("/api/admin/posters", file, file.type, POSTER_MAX_BYTES, "4 MB");
 }
 
-/** Sends a resized avatar image to `POST /api/me/avatar` and returns its public URL. */
-export function uploadAvatar(file: Blob): Promise<string> {
-  return uploadImage("/api/me/avatar", file, file.type, AVATAR_MAX_BYTES, "2 MB");
+/** Sends a cropped (<= 2 MB) or original (<= 5 MB) avatar image to `POST /api/me/avatar`. */
+export function uploadAvatar(file: Blob, kind: AvatarUploadKind = "cropped"): Promise<string> {
+  const maxBytes = kind === "original" ? AVATAR_ORIGINAL_MAX_BYTES : AVATAR_CROPPED_MAX_BYTES;
+  const maxLabel = kind === "original" ? "5 MB" : "2 MB";
+  return uploadImage(`/api/me/avatar?kind=${kind}`, file, file.type, maxBytes, maxLabel);
 }

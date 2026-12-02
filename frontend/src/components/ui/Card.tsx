@@ -17,7 +17,7 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
 export const Card = forwardRef<HTMLElement, CardProps>(function Card(
   {
     as: Component = "article",
-    radius = 6,
+    radius = 16,
     hoverable = false,
     elevated = true,
     className = "",
@@ -31,7 +31,7 @@ export const Card = forwardRef<HTMLElement, CardProps>(function Card(
       as={Component}
       ref={ref}
       radius={radius}
-      smoothing={0.5}
+      smoothing={0.6}
       fill="var(--surface)"
       stroke="var(--border)"
       strokeWidth={1}

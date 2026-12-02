@@ -51,8 +51,14 @@ def w(db: Session, monkeypatch: pytest.MonkeyPatch) -> dict:
     return {"user": user, "stored": stored, "settings": settings}
 
 
-def _upload(client: TestClient, content: bytes = WEBP, content_type: str = "image/webp"):
-    return client.post("/api/me/avatar", content=content, headers={"Content-Type": content_type})
+def _upload(
+    client: TestClient,
+    content: bytes = WEBP,
+    content_type: str = "image/webp",
+    kind: str | None = None,
+):
+    url = "/api/me/avatar" if kind is None else f"/api/me/avatar?kind={kind}"
+    return client.post(url, content=content, headers={"Content-Type": content_type})
 
 
 # --- unit tests (no DB needed) ---------------------------------------------------------------
@@ -118,9 +124,21 @@ def test_upload_avatar_returns_public_url(client: TestClient, w: dict):
     r = _upload(client)
     assert r.status_code == 201
     ((path, content, content_type),) = w["stored"]
-    assert path.startswith(f"{w['user'].id}/") and path.endswith(".webp")
+    assert path.startswith(f"{w['user'].id}/cropped/") and path.endswith(".webp")
     assert content == WEBP and content_type == "image/webp"
     assert r.json()["url"].endswith(f"/storage/v1/object/public/avatars/{path}")
+
+
+def test_upload_avatar_original_kind_allows_up_to_5mb(client: TestClient, w: dict):
+    mid_webp = WEBP + b"\0" * (me.AVATAR_MAX_BYTES + 1024)
+    r = _upload(client, mid_webp, "image/webp", kind="original")
+    assert r.status_code == 201
+    ((path, _content, _ct),) = w["stored"]
+    assert path.startswith(f"{w['user'].id}/original/")
+
+    too_big = b"\0" * (me.AVATAR_ORIGINAL_MAX_BYTES + 1)
+    assert _upload(client, too_big, "image/jpeg", kind="original").status_code == 413
+    assert _upload(client, WEBP, "image/webp", kind="invalid").status_code == 422
 
 
 def test_upload_avatar_requires_login(client: TestClient):
@@ -163,6 +181,70 @@ def test_replacing_avatar_deletes_old_storage_object(
     )
     assert client.patch("/api/me/customer", json={"avatar_url": new_url}).status_code == 200
     assert deleted == [("avatars", old_url)]
+
+
+def test_recrop_preset_and_remove_clean_up_original_storage(
+    client: TestClient, w: dict, monkeypatch: pytest.MonkeyPatch
+):
+    crop1 = "https://example.supabase.co/storage/v1/object/public/avatars/u/cropped/1.webp"
+    orig1 = "https://example.supabase.co/storage/v1/object/public/avatars/u/original/1.webp"
+    crop2 = "https://example.supabase.co/storage/v1/object/public/avatars/u/cropped/2.webp"
+    crop3 = "https://example.supabase.co/storage/v1/object/public/avatars/u/cropped/3.webp"
+    orig3 = "https://example.supabase.co/storage/v1/object/public/avatars/u/original/3.webp"
+
+    deleted: list[tuple[str, str | None]] = []
+    monkeypatch.setattr(me, "delete_object_by_url", lambda b, u: deleted.append((b, u)))
+
+    res = client.post(
+        "/api/me/customer",
+        json={"full_name": "A", "avatar_url": crop1, "avatar_original_url": orig1},
+    )
+    assert res.status_code == 201
+    assert res.json()["avatar_original_url"] == orig1
+
+    # Re-crop only replaces avatar_url; avatar_original_url stays intact
+    res = client.patch("/api/me/customer", json={"avatar_url": crop2})
+    assert res.status_code == 200
+    assert res.json()["avatar_original_url"] == orig1
+    assert deleted == [("avatars", crop1)]
+    deleted.clear()
+
+    # Switching to preset clears avatar_original_url and deletes both files
+    res = client.patch("/api/me/customer", json={"avatar_url": "preset:reel"})
+    assert res.status_code == 200
+    assert res.json()["avatar_original_url"] is None
+    assert deleted == [("avatars", crop2), ("avatars", orig1)]
+    deleted.clear()
+
+    # Uploading a new pair and removing avatar deletes both files
+    assert (
+        client.patch(
+            "/api/me/customer",
+            json={"avatar_url": crop3, "avatar_original_url": orig3},
+        ).status_code
+        == 200
+    )
+    deleted.clear()
+    res = client.patch("/api/me/customer", json={"avatar_url": None})
+    assert res.status_code == 200
+    assert res.json()["avatar_url"] is None
+    assert res.json()["avatar_original_url"] is None
+    assert deleted == [("avatars", crop3), ("avatars", orig3)]
+
+
+def test_rejects_non_https_avatar_original_url(client: TestClient, w: dict):
+    assert client.post("/api/me/customer", json={"full_name": "A"}).status_code == 201
+    assert (
+        client.patch("/api/me/customer", json={"avatar_original_url": "preset:reel"}).status_code
+        == 400
+    )
+    assert (
+        client.patch(
+            "/api/me/customer",
+            json={"avatar_original_url": "data:image/png;base64,AAAA"},
+        ).status_code
+        == 400
+    )
 
 
 def test_deleting_movie_cleans_up_poster(

@@ -31,6 +31,7 @@ Database: Supabase Postgres (two projects: prod and dev). All data goes through 
 | phone | varchar(20) | NULL; `CHECK (phone ~ '^\+7[0-9]{10}$')` (stored as `+77011234567`) |
 | city | varchar(60) | NULL (optional city chosen in Settings, e.g. Almaty) |
 | avatar_url | text | NULL (preset icon key like `preset:reel`, Supabase Storage public URL in `avatars`, `https://` URL, or legacy `data:image/...` URI) |
+| avatar_original_url | text | NULL (Supabase Storage public URL in `avatars` for the original image used by re-crop) |
 | created_at | timestamptz | NOT NULL DEFAULT now() |
 
 ### STAFF — cashier, manager or admin account

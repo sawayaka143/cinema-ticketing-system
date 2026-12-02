@@ -1,11 +1,18 @@
-import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { api } from "../api/client";
+import { AvatarCropModal } from "../components/AvatarCropModal";
+import { AvatarPreviewModal } from "../components/AvatarPreviewModal";
 import { Status } from "../components/Layout";
-import { MoonIcon, SunIcon } from "../components/TabIcons";
-import { Button, Card, EmptyState, FadeIn, SegmentedPill, Skeleton } from "../components/ui";
-import { PRESET_AVATARS, UserAvatar, resizeAvatarBlob } from "../components/UserAvatar";
+import { LogOutIcon, MoonIcon, SunIcon } from "../components/TabIcons";
+import { Button, Card, EmptyState, FadeIn, SegmentedPill, Skeleton, Squircle } from "../components/ui";
+import { PRESET_AVATARS, UserAvatar } from "../components/UserAvatar";
 import { useAuth } from "../lib/auth-context";
+import {
+  compressOriginalAvatar,
+  fetchCorsObjectUrl,
+  isSupportedAvatarFile,
+} from "../lib/avatarImage";
 import { LANGUAGES, type LangCode, useI18n } from "../lib/i18n";
 import { uploadAvatar } from "../lib/posterUpload";
 import { supabase } from "../lib/supabase";
@@ -27,11 +34,16 @@ const KZ_CITIES = [
   "Kostanay",
 ];
 
+type CropSession =
+  | { mode: "upload"; file: File; objectUrl: string }
+  | { mode: "recrop"; objectUrl: string };
+
 function ProfileForm({
   initialName,
   initialPhone,
   initialCity,
   initialAvatar,
+  initialAvatarOriginal,
   email,
   hasCustomer,
   onSaved,
@@ -40,41 +52,130 @@ function ProfileForm({
   initialPhone: string;
   initialCity: string;
   initialAvatar: string | null;
+  initialAvatarOriginal: string | null;
   email: string;
   hasCustomer: boolean;
   onSaved: () => void;
 }) {
   const { t } = useI18n();
   const fileRef = useRef<HTMLInputElement>(null);
+  const cropObjectUrlRef = useRef<string | null>(null);
   const [fullName, setFullName] = useState(initialName);
   const [phone, setPhone] = useState(initialPhone);
   const [city, setCity] = useState(initialCity);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(initialAvatar);
+  const [avatarOriginalUrl, setAvatarOriginalUrl] = useState<string | null>(
+    initialAvatarOriginal,
+  );
+  const [cropSession, setCropSession] = useState<CropSession | null>(null);
+  const [loadingRecrop, setLoadingRecrop] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [cropError, setCropError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ tone: "info" | "error"; text: string } | null>(null);
 
   const [newEmail, setNewEmail] = useState(email);
   const [emailBusy, setEmailBusy] = useState(false);
   const [emailStatus, setEmailStatus] = useState<{ tone: "info" | "error"; text: string } | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
-  async function onPickFile(event: ChangeEvent<HTMLInputElement>) {
+  useEffect(() => {
+    return () => {
+      if (cropObjectUrlRef.current) {
+        URL.revokeObjectURL(cropObjectUrlRef.current);
+        cropObjectUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  function openCropSession(session: CropSession) {
+    if (cropObjectUrlRef.current) {
+      URL.revokeObjectURL(cropObjectUrlRef.current);
+    }
+    cropObjectUrlRef.current = session.objectUrl;
+    setCropError(null);
+    setCropSession(session);
+  }
+
+  function closeCropModal() {
+    if (cropObjectUrlRef.current) {
+      URL.revokeObjectURL(cropObjectUrlRef.current);
+      cropObjectUrlRef.current = null;
+    }
+    setCropError(null);
+    setCropSession(null);
+  }
+
+  function onPickFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
     setStatus(null);
-    setUploadingAvatar(true);
+    if (!isSupportedAvatarFile(file)) {
+      setStatus({ tone: "error", text: t("settings.iconError") });
+      return;
+    }
+    openCropSession({ mode: "upload", file, objectUrl: URL.createObjectURL(file) });
+  }
+
+  async function onClickRecrop() {
+    if (!avatarOriginalUrl || loadingRecrop || uploadingAvatar || busy) return;
+    setStatus(null);
+    setLoadingRecrop(true);
     try {
-      const blob = await resizeAvatarBlob(file);
-      const url = await uploadAvatar(blob);
-      setAvatarUrl(url);
+      const objectUrl = await fetchCorsObjectUrl(avatarOriginalUrl);
+      openCropSession({ mode: "recrop", objectUrl });
+    } catch {
+      setStatus({ tone: "error", text: t("settings.cropLoadError") });
+    } finally {
+      setLoadingRecrop(false);
+    }
+  }
+
+  async function onConfirmCrop(croppedBlob: Blob) {
+    if (!cropSession) return;
+    setUploadingAvatar(true);
+    setCropError(null);
+    try {
+      let nextAvatarUrl: string;
+      let nextOriginalUrl = avatarOriginalUrl;
+
+      if (cropSession.mode === "upload") {
+        const compressedOriginal = await compressOriginalAvatar(cropSession.file);
+        [nextAvatarUrl, nextOriginalUrl] = await Promise.all([
+          uploadAvatar(croppedBlob, "cropped"),
+          uploadAvatar(compressedOriginal, "original"),
+        ]);
+      } else {
+        nextAvatarUrl = await uploadAvatar(croppedBlob, "cropped");
+      }
+
+      if (hasCustomer) {
+        await api
+          .PATCH("/api/me/customer", {
+            body:
+              cropSession.mode === "upload"
+                ? { avatar_url: nextAvatarUrl, avatar_original_url: nextOriginalUrl }
+                : { avatar_url: nextAvatarUrl },
+          })
+          .then(must);
+        onSaved();
+        setStatus({ tone: "info", text: t("settings.profileSaved") });
+      }
+
+      setAvatarUrl(nextAvatarUrl);
+      if (cropSession.mode === "upload") {
+        setAvatarOriginalUrl(nextOriginalUrl);
+      }
+      closeCropModal();
     } catch (err) {
-      const text = err instanceof Error && err.message ? err.message : t("settings.iconError");
-      setStatus({ tone: "error", text });
+      setCropError(messageOf(err));
     } finally {
       setUploadingAvatar(false);
     }
   }
+
+  const isCustomAvatar = !!avatarUrl && !avatarUrl.startsWith("preset:");
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,6 +187,7 @@ function ProfileForm({
         phone: phone.trim() || null,
         city: city.trim() || null,
         avatar_url: avatarUrl,
+        avatar_original_url: isCustomAvatar ? avatarOriginalUrl : null,
       };
       if (hasCustomer) {
         await api.PATCH("/api/me/customer", { body: payload }).then(must);
@@ -124,7 +226,21 @@ function ProfileForm({
 
       <form className="form settings-form" onSubmit={saveProfile}>
         <div className="avatar-editor">
-          <UserAvatar avatarUrl={avatarUrl} name={fullName} email={email} size="md" />
+          <button
+            type="button"
+            className="avatar-trigger"
+            disabled={uploadingAvatar || loadingRecrop || busy}
+            aria-label={t("settings.previewTitle")}
+            onClick={() => setPreviewOpen(true)}
+          >
+            <UserAvatar avatarUrl={avatarUrl} name={fullName} email={email} size="lg" />
+            <span className="avatar-trigger-badge" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            </span>
+          </button>
           <div className="avatar-editor-buttons">
             <input
               ref={fileRef}
@@ -138,18 +254,33 @@ function ProfileForm({
               variant="outline"
               size="sm"
               loading={uploadingAvatar}
-              disabled={uploadingAvatar || busy}
+              disabled={uploadingAvatar || loadingRecrop || busy}
               onClick={() => fileRef.current?.click()}
             >
               {t("settings.uploadIcon")}
             </Button>
+            {isCustomAvatar && avatarOriginalUrl && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                loading={loadingRecrop}
+                disabled={uploadingAvatar || loadingRecrop || busy}
+                onClick={onClickRecrop}
+              >
+                {loadingRecrop ? t("settings.recropLoading") : t("settings.recropIcon")}
+              </Button>
+            )}
             {avatarUrl && (
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                disabled={uploadingAvatar || busy}
-                onClick={() => setAvatarUrl(null)}
+                disabled={uploadingAvatar || loadingRecrop || busy}
+                onClick={() => {
+                  setAvatarUrl(null);
+                  setAvatarOriginalUrl(null);
+                }}
               >
                 {t("settings.removeIcon")}
               </Button>
@@ -168,7 +299,10 @@ function ProfileForm({
                 aria-pressed={active}
                 aria-label={preset.label}
                 title={preset.label}
-                onClick={() => setAvatarUrl(preset.id)}
+                onClick={() => {
+                  setAvatarUrl(preset.id);
+                  setAvatarOriginalUrl(null);
+                }}
               >
                 <UserAvatar avatarUrl={preset.id} size="sm" />
               </button>
@@ -179,39 +313,63 @@ function ProfileForm({
         <div className="settings-fields">
           <label>
             {t("settings.fullName")}
-            <input
-              name="full_name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              autoComplete="name"
-              required
-              maxLength={100}
-            />
+            <Squircle
+              radius={12}
+              fill="var(--surface-elevated)"
+              stroke="var(--border-control)"
+              strokeWidth={1}
+              className="squircle-input-wrap"
+            >
+              <input
+                name="full_name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                autoComplete="name"
+                required
+                maxLength={100}
+              />
+            </Squircle>
           </label>
           <label>
             {t("settings.phone")}
-            <input
-              name="phone"
-              type="tel"
-              inputMode="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder={t("settings.phonePlaceholder")}
-              autoComplete="tel"
-              maxLength={30}
-            />
+            <Squircle
+              radius={12}
+              fill="var(--surface-elevated)"
+              stroke="var(--border-control)"
+              strokeWidth={1}
+              className="squircle-input-wrap"
+            >
+              <input
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder={t("settings.phonePlaceholder")}
+                autoComplete="tel"
+                maxLength={30}
+              />
+            </Squircle>
           </label>
           <label>
             {t("settings.city")}
-            <input
-              name="city"
-              list="kz-cities"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              placeholder={t("settings.cityPlaceholder")}
-              autoComplete="address-level2"
-              maxLength={60}
-            />
+            <Squircle
+              radius={12}
+              fill="var(--surface-elevated)"
+              stroke="var(--border-control)"
+              strokeWidth={1}
+              className="squircle-input-wrap"
+            >
+              <input
+                name="city"
+                list="kz-cities"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder={t("settings.cityPlaceholder")}
+                autoComplete="address-level2"
+                maxLength={60}
+              />
+            </Squircle>
             <datalist id="kz-cities">
               {KZ_CITIES.map((c) => (
                 <option key={c} value={c} />
@@ -233,14 +391,22 @@ function ProfileForm({
       <form className="form settings-form" onSubmit={updateEmail}>
         <label>
           {t("settings.emailSection")}
-          <input
-            name="email"
-            type="email"
-            value={newEmail}
-            onChange={(e) => setNewEmail(e.target.value)}
-            autoComplete="email"
-            required
-          />
+          <Squircle
+            radius={12}
+            fill="var(--surface-elevated)"
+            stroke="var(--border-control)"
+            strokeWidth={1}
+            className="squircle-input-wrap"
+          >
+            <input
+              name="email"
+              type="email"
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+          </Squircle>
         </label>
         <p className="settings-hint">{t("settings.emailDesc")}</p>
         <div className="settings-submit">
@@ -250,6 +416,42 @@ function ProfileForm({
         </div>
         {emailStatus && <Status tone={emailStatus.tone}>{emailStatus.text}</Status>}
       </form>
+
+      {previewOpen && (
+        <AvatarPreviewModal
+          avatarUrl={avatarUrl}
+          name={fullName}
+          email={email}
+          canRecrop={Boolean(isCustomAvatar && avatarOriginalUrl)}
+          recropLoading={loadingRecrop}
+          disabled={uploadingAvatar || busy}
+          onClose={() => setPreviewOpen(false)}
+          onChangePhoto={() => {
+            setPreviewOpen(false);
+            fileRef.current?.click();
+          }}
+          onRecrop={() => {
+            setPreviewOpen(false);
+            void onClickRecrop();
+          }}
+          onRemove={() => {
+            setAvatarUrl(null);
+            setAvatarOriginalUrl(null);
+            setPreviewOpen(false);
+          }}
+        />
+      )}
+
+      {cropSession && (
+        <AvatarCropModal
+          key={cropSession.objectUrl}
+          imageSrc={cropSession.objectUrl}
+          saving={uploadingAvatar}
+          error={cropError}
+          onCancel={closeCropModal}
+          onConfirm={onConfirmCrop}
+        />
+      )}
     </Card>
   );
 }
@@ -261,7 +463,7 @@ export function SettingsPage() {
 
   const customer = me?.customer;
   const email = session?.user.email ?? "";
-  const profileKey = `${session?.user.id ?? "anon"}:${customer?.customer_id ?? "none"}:${customer?.full_name ?? ""}:${customer?.phone ?? ""}:${customer?.city ?? ""}:${customer?.avatar_url ?? ""}`;
+  const profileKey = `${session?.user.id ?? "anon"}:${customer?.customer_id ?? "none"}`;
 
   const appearanceOptions = [
     {
@@ -316,6 +518,7 @@ export function SettingsPage() {
             initialPhone={customer?.phone ?? ""}
             initialCity={customer?.city ?? ""}
             initialAvatar={customer?.avatar_url ?? null}
+            initialAvatarOriginal={customer?.avatar_original_url ?? null}
             email={email}
             hasCustomer={!!customer}
             onSaved={refreshMe}
@@ -361,15 +564,16 @@ export function SettingsPage() {
 
       {session && (
         <FadeIn direction="up" delay={120}>
-          <Card as="section" elevated className="settings-card settings-account-card">
-            <div className="settings-account-info">
-              <h2>{t("settings.account")}</h2>
-              <p className="muted">{t("settings.signedInAs", { email })}</p>
-            </div>
-            <Button variant="danger" size="md" onClick={() => supabase.auth.signOut()}>
+          <div className="settings-logout-wrap">
+            <Button
+              variant="danger"
+              size="md"
+              icon={<LogOutIcon />}
+              onClick={() => supabase.auth.signOut()}
+            >
               {t("nav.logout")}
             </Button>
-          </Card>
+          </div>
         </FadeIn>
       )}
     </div>

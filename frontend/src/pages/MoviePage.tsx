@@ -30,7 +30,7 @@ export function MoviePage() {
       <Card as="article" elevated className="movie-card" aria-busy="true">
         <div className="movie-hero">
           <div className="movie-hero-poster">
-            <Skeleton radius={4} className="poster-squircle" />
+            <Skeleton radius={14} className="poster-squircle" />
           </div>
           <div className="movie-hero-info movie-info-skeleton">
             <Skeleton width="60%" height="2rem" radius={8} />
