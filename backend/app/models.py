@@ -15,6 +15,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     Numeric,
+    SmallInteger,
     String,
     Text,
     func,
@@ -37,6 +38,20 @@ class Customer(Base):
     city: Mapped[str | None] = mapped_column(String(60))
     avatar_url: Mapped[str | None] = mapped_column(Text)
     avatar_original_url: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SavedCard(Base):
+    __tablename__ = "saved_card"
+
+    card_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customer.customer_id", ondelete="CASCADE"))
+    brand: Mapped[str] = mapped_column(Text)
+    last4: Mapped[str] = mapped_column(String(4))
+    cardholder_name: Mapped[str] = mapped_column(String(100))
+    exp_month: Mapped[int] = mapped_column(SmallInteger)
+    exp_year: Mapped[int] = mapped_column(SmallInteger)
+    is_default: Mapped[bool] = mapped_column(Boolean, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -198,6 +213,7 @@ __all__ = [
     "Movie",
     "MovieGenre",
     "Payment",
+    "SavedCard",
     "Screening",
     "Seat",
     "Staff",

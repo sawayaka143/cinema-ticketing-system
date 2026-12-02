@@ -135,3 +135,22 @@ export function validateCard(card: CardInput, now = new Date()): CardErrors {
 export function lastFour(digits: string) {
   return digits.length >= 4 ? digits.slice(-4) : "";
 }
+
+/** Extract safe display metadata from a validated card form (never PAN or CVC). */
+export function toSavedCardPayload(card: CardInput) {
+  const match = /^(\d{2})\/(\d{2})$/.exec(card.expiry);
+  const exp_month = match ? Number(match[1]) : 1;
+  const exp_year = match ? 2000 + Number(match[2]) : 2000;
+  return {
+    brand: cardBrand(card.number),
+    last4: lastFour(card.number),
+    cardholder_name: card.name.trim().toUpperCase(),
+    exp_month,
+    exp_year,
+  };
+}
+
+/** Format (exp_month, exp_year) as "MM/YY". */
+export function formatCardExpiry(month: number, year: number): string {
+  return `${String(month).padStart(2, "0")}/${String(year % 100).padStart(2, "0")}`;
+}

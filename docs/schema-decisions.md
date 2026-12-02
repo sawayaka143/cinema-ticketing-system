@@ -34,6 +34,23 @@ Database: Supabase Postgres (two projects: prod and dev). All data goes through 
 | avatar_original_url | text | NULL (Supabase Storage public URL in `avatars` for the original image used by re-crop) |
 | created_at | timestamptz | NOT NULL DEFAULT now() |
 
+### SAVED_CARD — tokenized display metadata for a customer's linked bank card
+| Column | Type | Rules |
+|---|---|---|
+| card_id | bigint identity | PK |
+| customer_id | bigint | NOT NULL, FK → CUSTOMER **ON DELETE CASCADE** |
+| brand | text | NOT NULL, `CHECK (brand IN ('visa','mastercard','amex','mir','unionpay','unknown'))` |
+| last4 | char(4) | NOT NULL, `CHECK (last4 ~ '^[0-9]{4}$')` |
+| cardholder_name | varchar(100) | NOT NULL |
+| exp_month | smallint | NOT NULL, `CHECK (exp_month BETWEEN 1 AND 12)` |
+| exp_year | smallint | NOT NULL, `CHECK (exp_year BETWEEN 2000 AND 2199)` |
+| is_default | boolean | NOT NULL DEFAULT false |
+| created_at | timestamptz | NOT NULL DEFAULT now() |
+| | | `UNIQUE (customer_id, brand, last4, exp_month, exp_year)`: no duplicate card entries per customer |
+| | | Partial unique index: `UNIQUE (customer_id) WHERE is_default = true`: at most one Main card per customer |
+
+Raw PAN and CVC are never stored.
+
 ### STAFF — cashier, manager or admin account
 | Column | Type | Rules |
 |---|---|---|
@@ -181,6 +198,7 @@ Written by FastAPI on every staff write (it knows who made the change; a DB trig
 | Relationship | Type | Note |
 |---|---|---|
 | CUSTOMER – BOOKING | 1:M | booking.customer_id is optional (box-office sales) |
+| CUSTOMER – SAVED_CARD | 1:M | cascade delete; at most one Main card (`is_default`) |
 | STAFF – BOOKING | 1:M | booking.sold_by_staff_id, cashier sales |
 | STAFF – AUDIT_LOG | 1:M | |
 | BOOKING – TICKET | 1:M | cascade delete |
@@ -290,6 +308,7 @@ Bookings are never deleted; only their tickets are.
 | 22 | Booking is two steps (hold, then pay), not one transaction | Matches the seat-map + 10-minute-hold flow |
 | 23 | BOOKING + `qr_token`, `checked_in_at`, `checked_in_by_staff_id` | One QR ticket per booking; staff scan it at the door, the whole group enters once (#51) |
 | 24 | BOOKING + `payment_token` | Demo Kaspi QR payment: the phone opens a pay page by token, no login (#99) |
+| 25 | New `SAVED_CARD` table | Customers can link multiple bank cards (display metadata only, never PAN/CVC) for 1-click checkout (#152) |
 
 ---
 

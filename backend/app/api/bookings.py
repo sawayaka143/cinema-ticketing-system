@@ -19,6 +19,7 @@ from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.api.cards import is_card_expired
 from app.auth import CurrentUser, CurrentUserDep, OptionalUserDep
 from app.db import get_session
 from app.models import (
@@ -27,6 +28,7 @@ from app.models import (
     Hall,
     Movie,
     Payment,
+    SavedCard,
     Screening,
     Seat,
     Ticket,
@@ -175,6 +177,10 @@ class TicketTypeOut(BaseModel):
 
 class PayIn(BaseModel):
     method: Literal["card", "kaspi"]
+    saved_card_id: int | None = Field(
+        default=None,
+        description="Optional saved_card.card_id when paying with a linked card.",
+    )
     simulate_decline: bool = Field(
         default=False, description="Fake provider: true makes this attempt fail (for demos/tests)."
     )
@@ -321,6 +327,24 @@ def pay_booking(booking_id: int, body: PayIn, user: CurrentUserDep, db: SessionD
     """Fake payment for my pending hold (§6, step 2). A decline is stored; retry is allowed."""
     expire_stale_holds(db)
     booking = _own_booking(db, user, booking_id, lock=True)
+    if body.saved_card_id is not None:
+        if body.method != "card":
+            db.rollback()
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST, "Saved card can only be used with card payment"
+            )
+        card = db.scalar(
+            select(SavedCard).where(
+                SavedCard.card_id == body.saved_card_id,
+                SavedCard.customer_id == booking.customer_id,
+            )
+        )
+        if card is None:
+            db.rollback()
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Saved card not found")
+        if is_card_expired(card.exp_month, card.exp_year):
+            db.rollback()
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Saved card is expired")
     settle_payment(db, booking, body.method, decline=body.simulate_decline)
     return _booking_out(db, booking)
 

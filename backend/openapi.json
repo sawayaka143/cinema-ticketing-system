@@ -1523,6 +1523,18 @@
             "title": "Method",
             "type": "string"
           },
+          "saved_card_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional saved_card.card_id when paying with a linked card.",
+            "title": "Saved Card Id"
+          },
           "simulate_decline": {
             "default": false,
             "description": "Fake provider: true makes this attempt fail (for demos/tests).",
@@ -1792,6 +1804,117 @@
           "revenue"
         ],
         "title": "SalesTotals",
+        "type": "object"
+      },
+      "SavedCardCreate": {
+        "properties": {
+          "brand": {
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex",
+              "mir",
+              "unionpay",
+              "unknown"
+            ],
+            "title": "Brand",
+            "type": "string"
+          },
+          "cardholder_name": {
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Cardholder Name",
+            "type": "string"
+          },
+          "exp_month": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Exp Month",
+            "type": "integer"
+          },
+          "exp_year": {
+            "maximum": 2199.0,
+            "minimum": 2000.0,
+            "title": "Exp Year",
+            "type": "integer"
+          },
+          "last4": {
+            "description": "Last 4 digits of the card number",
+            "pattern": "^\\d{4}$",
+            "title": "Last4",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "last4",
+          "cardholder_name",
+          "exp_month",
+          "exp_year"
+        ],
+        "title": "SavedCardCreate",
+        "type": "object"
+      },
+      "SavedCardOut": {
+        "properties": {
+          "brand": {
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex",
+              "mir",
+              "unionpay",
+              "unknown"
+            ],
+            "title": "Brand",
+            "type": "string"
+          },
+          "card_id": {
+            "title": "Card Id",
+            "type": "integer"
+          },
+          "cardholder_name": {
+            "title": "Cardholder Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "exp_month": {
+            "title": "Exp Month",
+            "type": "integer"
+          },
+          "exp_year": {
+            "title": "Exp Year",
+            "type": "integer"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "is_expired": {
+            "title": "Is Expired",
+            "type": "boolean"
+          },
+          "last4": {
+            "title": "Last4",
+            "type": "string"
+          }
+        },
+        "required": [
+          "card_id",
+          "brand",
+          "last4",
+          "cardholder_name",
+          "exp_month",
+          "exp_year",
+          "is_default",
+          "is_expired",
+          "created_at"
+        ],
+        "title": "SavedCardOut",
         "type": "object"
       },
       "ScreeningDetail": {
@@ -3854,6 +3977,169 @@
         "summary": "My Bookings",
         "tags": [
           "bookings"
+        ]
+      }
+    },
+    "/api/me/cards": {
+      "get": {
+        "description": "List the logged-in customer's saved cards (Main card first).",
+        "operationId": "list_my_cards_api_me_cards_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SavedCardOut"
+                  },
+                  "title": "Response List My Cards Api Me Cards Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List My Cards",
+        "tags": [
+          "cards"
+        ]
+      },
+      "post": {
+        "description": "Link a new saved card. The customer's first card becomes Main automatically.",
+        "operationId": "add_my_card_api_me_cards_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedCardCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add My Card",
+        "tags": [
+          "cards"
+        ]
+      }
+    },
+    "/api/me/cards/{card_id}": {
+      "delete": {
+        "description": "Remove a saved card. Deleting Main leaves remaining cards without a Main.",
+        "operationId": "delete_my_card_api_me_cards__card_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete My Card",
+        "tags": [
+          "cards"
+        ]
+      },
+      "patch": {
+        "description": "Mark one of the customer's saved cards as Main (default).",
+        "operationId": "set_default_card_api_me_cards__card_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Default Card",
+        "tags": [
+          "cards"
         ]
       }
     },

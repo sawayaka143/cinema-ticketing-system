@@ -532,6 +532,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List My Cards
+         * @description List the logged-in customer's saved cards (Main card first).
+         */
+        get: operations["list_my_cards_api_me_cards_get"];
+        put?: never;
+        /**
+         * Add My Card
+         * @description Link a new saved card. The customer's first card becomes Main automatically.
+         */
+        post: operations["add_my_card_api_me_cards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/cards/{card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete My Card
+         * @description Remove a saved card. Deleting Main leaves remaining cards without a Main.
+         */
+        delete: operations["delete_my_card_api_me_cards__card_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Set Default Card
+         * @description Mark one of the customer's saved cards as Main (default).
+         */
+        patch: operations["set_default_card_api_me_cards__card_id__patch"];
+        trace?: never;
+    };
     "/api/me/customer": {
         parameters: {
             query?: never;
@@ -1303,6 +1351,11 @@ export interface components {
              */
             method: "card" | "kaspi";
             /**
+             * Saved Card Id
+             * @description Optional saved_card.card_id when paying with a linked card.
+             */
+            saved_card_id?: number | null;
+            /**
              * Simulate Decline
              * @description Fake provider: true makes this attempt fail (for demos/tests).
              * @default false
@@ -1419,6 +1472,52 @@ export interface components {
             revenue: string;
             /** Tickets */
             tickets: number;
+        };
+        /** SavedCardCreate */
+        SavedCardCreate: {
+            /**
+             * Brand
+             * @enum {string}
+             */
+            brand: "visa" | "mastercard" | "amex" | "mir" | "unionpay" | "unknown";
+            /** Cardholder Name */
+            cardholder_name: string;
+            /** Exp Month */
+            exp_month: number;
+            /** Exp Year */
+            exp_year: number;
+            /**
+             * Last4
+             * @description Last 4 digits of the card number
+             */
+            last4: string;
+        };
+        /** SavedCardOut */
+        SavedCardOut: {
+            /**
+             * Brand
+             * @enum {string}
+             */
+            brand: "visa" | "mastercard" | "amex" | "mir" | "unionpay" | "unknown";
+            /** Card Id */
+            card_id: number;
+            /** Cardholder Name */
+            cardholder_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Exp Month */
+            exp_month: number;
+            /** Exp Year */
+            exp_year: number;
+            /** Is Default */
+            is_default: boolean;
+            /** Is Expired */
+            is_expired: boolean;
+            /** Last4 */
+            last4: string;
         };
         /** ScreeningDetail */
         ScreeningDetail: {
@@ -2555,6 +2654,119 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyBookingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_cards_api_me_cards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedCardOut"][];
+                };
+            };
+        };
+    };
+    add_my_card_api_me_cards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedCardCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedCardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_card_api_me_cards__card_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_default_card_api_me_cards__card_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedCardOut"];
                 };
             };
             /** @description Validation Error */
