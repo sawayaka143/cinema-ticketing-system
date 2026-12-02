@@ -429,9 +429,7 @@ export function ScreeningPage() {
       <div className="mobile-basket-bar">
         <div className="mobile-basket-summary">
           <span className="mobile-basket-count">
-            {chosen.length === 1
-              ? t("bookings.seatOne", { count: chosen.length })
-              : t("bookings.seatMany", { count: chosen.length })}
+            {chosen.map((seat) => `${seat.row_label}${seat.seat_number}`).join(", ")}
           </span>
           <b className="mobile-basket-price">{price(String(subtotal))}</b>
         </div>

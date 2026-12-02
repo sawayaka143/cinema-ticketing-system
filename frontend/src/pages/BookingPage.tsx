@@ -95,7 +95,7 @@ function BookingView({ booking: initial, refresh }: { booking: Booking; refresh:
   const navigate = useNavigate();
   const { t } = useI18n();
   const [booking, setBooking] = useState(initial);
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<"pay" | "cancel" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [kaspi, setKaspi] = useState(false);
   const left = useCountdown(booking.status === "pending" ? booking.seconds_left : 0);
@@ -111,7 +111,7 @@ function BookingView({ booking: initial, refresh }: { booking: Booking; refresh:
   const screeningId = initial.tickets[0]?.screening_id;
 
   async function pay(method: "card" | "kaspi", simulateDecline: boolean) {
-    setBusy(true);
+    setBusyAction("pay");
     setMessage(null);
     try {
       const body = { method, simulate_decline: simulateDecline };
@@ -122,11 +122,11 @@ function BookingView({ booking: initial, refresh }: { booking: Booking; refresh:
       setMessage(status === 402 ? `${messageOf(err)}.` : messageOf(err));
       if (status === 409) refresh();
     }
-    setBusy(false);
+    setBusyAction(null);
   }
 
   async function cancel() {
-    setBusy(true);
+    setBusyAction("cancel");
     setMessage(null);
     try {
       setBooking(await api.POST("/api/bookings/{booking_id}/cancel", path).then(must));
@@ -134,92 +134,114 @@ function BookingView({ booking: initial, refresh }: { booking: Booking; refresh:
       setMessage(messageOf(err));
       if (statusOf(err) === 409) refresh();
     }
-    setBusy(false);
+    setBusyAction(null);
   }
 
   return (
-    <FadeIn direction="up">
-      <Card as="section" elevated className="panel">
-        <p className="kicker">{t("bookings.bookingNumber", { id: booking.booking_id })}</p>
-        <h1>{t(STATUS_TITLE_KEY[booking.status])}</h1>
+    <>
+      <FadeIn direction="up">
+        <Card as="section" elevated className={`panel${booking.status === "pending" ? " booking-pending-panel" : ""}`}>
+          <p className="kicker">{t("bookings.bookingNumber", { id: booking.booking_id })}</p>
+          <h1>{t(STATUS_TITLE_KEY[booking.status])}</h1>
 
-        {booking.status === "pending" && (
-          <>
-            <p className={`countdown${left <= 60 ? " urgent" : ""}`} role="timer" aria-live="off">
-              {t("booking.heldFor")} <b>{clock(left)}</b>
-            </p>
-            {left === 60 && (
-              <span className="sr-only" aria-live="polite">
-                {t("booking.heldFor")} 1:00
-              </span>
-            )}
-          </>
-        )}
+          {booking.status === "pending" && (
+            <>
+              <p className={`countdown${left <= 60 ? " urgent" : ""}`} role="timer" aria-live="off">
+                {t("booking.heldFor")} <b>{clock(left)}</b>
+              </p>
+              {left === 60 && (
+                <span className="sr-only" aria-live="polite">
+                  {t("booking.heldFor")} 1:00
+                </span>
+              )}
+            </>
+          )}
 
-        <Tickets booking={booking} />
+          <Tickets booking={booking} />
 
-        {booking.status === "pending" && kaspi && (
-          <KaspiQr
-            booking={booking}
-            onPaid={(latest) => {
-              setKaspi(false);
-              setBooking(latest);
-            }}
-            onBack={() => {
-              setMessage(null);
-              setKaspi(false);
-            }}
-          />
-        )}
-
-        {booking.status === "pending" && !kaspi && (
-          <PayForm
-            busy={busy}
-            total={booking.total_amount}
-            onPay={(method, decline) => {
-              if (method === "kaspi") {
+          {booking.status === "pending" && kaspi && (
+            <KaspiQr
+              booking={booking}
+              onPaid={(latest) => {
+                setKaspi(false);
+                setBooking(latest);
+              }}
+              onBack={() => {
                 setMessage(null);
-                setKaspi(true);
-              } else {
-                void pay(method, decline);
-              }
-            }}
-            onCancel={cancel}
-          />
-        )}
+                setKaspi(false);
+              }}
+            />
+          )}
 
-        {booking.status === "paid" && <PaidTickets booking={booking} />}
+          {booking.status === "pending" && !kaspi && (
+            <PayForm
+              busyAction={busyAction}
+              total={booking.total_amount}
+              onPay={(method, decline) => {
+                if (method === "kaspi") {
+                  setMessage(null);
+                  setKaspi(true);
+                } else {
+                  void pay(method, decline);
+                }
+              }}
+              onCancel={cancel}
+            />
+          )}
 
-        {(booking.status === "cancelled" || booking.status === "expired") && (
-          <p>
-            {booking.status === "expired" ? t("booking.expiredHint") : t("booking.cancelledHint")}{" "}
-            {screeningId ? (
-              <Button variant="link" onClick={() => navigate(`/screenings/${screeningId}`)}>
-                {t("booking.pickAgain")}
-              </Button>
-            ) : (
-              <Link to="/">{t("booking.backHome")}</Link>
-            )}
-          </p>
-        )}
+          {booking.status === "paid" && <PaidTickets booking={booking} />}
 
-        {message && <Status tone="error">{message}</Status>}
-      </Card>
-    </FadeIn>
+          {(booking.status === "cancelled" || booking.status === "expired") && (
+            <div className="booking-ended-actions">
+              <p className="muted">
+                {booking.status === "expired" ? t("booking.expiredHint") : t("booking.cancelledHint")}
+              </p>
+              {screeningId ? (
+                <Button variant="solid" onClick={() => navigate(`/screenings/${screeningId}`)}>
+                  {t("booking.pickAgain")}
+                </Button>
+              ) : (
+                <Button as={Link} to="/" variant="solid">
+                  {t("booking.backHome")}
+                </Button>
+              )}
+            </div>
+          )}
+
+          {message && <Status tone="error">{message}</Status>}
+        </Card>
+      </FadeIn>
+
+      {booking.status === "pending" && (
+        <div className="mobile-hold-bar" aria-hidden="true">
+          <div className="mobile-basket-summary">
+            <span className="mobile-basket-count">
+              {booking.tickets.map((tk) => `${tk.row_label}${tk.seat_number}`).join(", ")}
+            </span>
+            <b className="mobile-basket-price">{price(booking.total_amount)}</b>
+          </div>
+          <div className={`mobile-hold-timer${left <= 60 ? " urgent" : ""}`}>
+            <span className="mobile-hold-label">{t("booking.heldFor")}</span>
+            <b>{clock(left)}</b>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
 function PayForm({
-  busy,
+  busyAction,
   total,
   onPay,
   onCancel,
 }: {
-  busy: boolean;
+  busyAction: "pay" | "cancel" | null;
   total: string;
   onPay: (method: "card" | "kaspi", simulateDecline: boolean) => void;
   onCancel: () => void;
 }) {
+  const busy = busyAction !== null;
   const { t } = useI18n();
   const [method, setMethod] = useState<"card" | "kaspi">("card");
   const [decline, setDecline] = useState(false);
@@ -281,14 +303,14 @@ function PayForm({
         </>
       )}
       <div className="actions">
-        <Button type="submit" variant="solid" loading={busy} disabled={busy}>
-          {busy
+        <Button type="submit" variant="solid" loading={busyAction === "pay"} disabled={busy}>
+          {busyAction === "pay"
             ? t("booking.processingPayment")
             : method === "kaspi"
               ? t("booking.showKaspiQr")
               : t("booking.payAmount", { amount: price(total) })}
         </Button>
-        <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
+        <Button type="button" variant="ghost" loading={busyAction === "cancel"} disabled={busy} onClick={onCancel}>
           {t("booking.cancelFree")}
         </Button>
       </div>
