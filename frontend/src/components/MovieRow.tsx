@@ -9,8 +9,8 @@ import { Squircle } from "./ui/Squircle";
 export function Poster({ movie, priority = false }: { movie: Movie; priority?: boolean }) {
   return (
     <Squircle
-      radius={4}
-      smoothing={0.5}
+      radius={14}
+      smoothing={0.6}
       stroke="var(--border)"
       strokeWidth={1}
       clipContent

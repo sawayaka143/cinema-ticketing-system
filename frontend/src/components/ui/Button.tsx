@@ -57,9 +57,9 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
   };
 
   const radiusMap: Record<ButtonSize, number> = {
-    sm: 4,
-    md: 6,
-    lg: 8,
+    sm: 10,
+    md: 12,
+    lg: 14,
   };
 
   if (isLinkVariant) {
@@ -101,7 +101,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
       as={Component}
       ref={ref}
       radius={radiusMap[size]}
-      smoothing={0.5}
+      smoothing={0.6}
       fill={fill}
       stroke={stroke}
       strokeWidth={1}

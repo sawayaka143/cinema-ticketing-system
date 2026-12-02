@@ -57,12 +57,6 @@ export function Layout() {
           </NavLink>
         </nav>
       </div>
-      <footer className="foot">
-        <div className="rail-content foot-inner">
-          <p>{t("footer.city")}</p>
-          <p className="foot-info">{t("footer.info")}</p>
-        </div>
-      </footer>
     </>
   );
 }
