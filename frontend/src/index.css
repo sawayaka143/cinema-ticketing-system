@@ -958,7 +958,8 @@ button {
 .movie-day-pill {
   flex: 0 0 auto;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: center;
   gap: 0.4rem;
   min-height: 2.625rem;
   padding: 0 var(--s4);
@@ -1596,20 +1597,16 @@ button {
   }
 
   .movie-hero {
-    grid-template-columns: 5.75rem minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    gap: var(--s3);
-    align-items: center;
+    display: flow-root;
   }
 
   .movie-hero-poster {
-    grid-column: 1;
-    grid-row: 1;
+    float: left;
+    width: 5.75rem;
+    margin: 0 var(--s3) var(--s2) 0;
   }
 
   .movie-hero-head {
-    grid-column: 2;
-    grid-row: 1;
     text-align: left;
   }
 
@@ -1626,8 +1623,7 @@ button {
   }
 
   .movie-hero-lead {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    margin-top: var(--s2);
     font-size: 0.9375rem;
   }
 

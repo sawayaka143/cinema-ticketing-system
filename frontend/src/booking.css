@@ -130,8 +130,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.375rem;
-  height: 2.375rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border-radius: 9999px;
   border: 1px solid var(--border-control);
@@ -455,7 +455,8 @@ button.seat:not(:disabled):hover {
   z-index: 2;
 }
 
-.mobile-basket-bar {
+.mobile-basket-bar,
+.mobile-hold-bar {
   display: none;
 }
 
@@ -477,11 +478,13 @@ button.seat:not(:disabled):hover {
     font-size: 0.875rem;
   }
 
-  .screening-has-picks {
+  .screening-has-picks,
+  .booking-pending-panel {
     padding-bottom: 5.5rem;
   }
 
-  .mobile-basket-bar {
+  .mobile-basket-bar,
+  .mobile-hold-bar {
     position: fixed;
     left: 0;
     right: 0;
@@ -501,16 +504,39 @@ button.seat:not(:disabled):hover {
     display: flex;
     flex-direction: column;
     gap: 0.1rem;
+    min-width: 0;
   }
 
   .mobile-basket-count {
     font-size: 0.75rem;
     color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mobile-basket-price {
     font-size: 1.0625rem;
     color: var(--text);
+  }
+
+  .mobile-hold-timer {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    flex: 0 0 auto;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .mobile-hold-timer b {
+    font-size: 1.125rem;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-hold-timer.urgent b {
+    color: var(--bad);
   }
 }
 
@@ -578,6 +604,29 @@ select {
   flex-wrap: wrap;
   gap: var(--s3);
   align-items: center;
+}
+
+.booking-ended-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.booking-ended-actions p {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .pay .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pay .actions .btn,
+  .booking-ended-actions .btn {
+    width: 100%;
+  }
 }
 
 @media (max-width: 52rem) {
@@ -745,6 +794,24 @@ select {
   flex-wrap: wrap;
   gap: var(--s2);
   justify-content: flex-end;
+}
+
+.hall3d-back .btn-outline {
+  color: #f4efe6;
+}
+
+.hall3d-back .btn-outline > svg path {
+  fill: rgb(20 18 16 / 0.88);
+  stroke: rgb(244 239 230 / 0.28);
+}
+
+.hall3d-back .btn-outline:hover:not(.btn-disabled) {
+  color: #ffffff;
+}
+
+.hall3d-back .btn-outline:hover:not(.btn-disabled) > svg path {
+  fill: rgb(32 29 26 / 0.94);
+  stroke: rgb(244 239 230 / 0.5);
 }
 
 .hall3d-plan-pop {
