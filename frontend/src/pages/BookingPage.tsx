@@ -5,10 +5,20 @@ import { type CardFieldRefs, CardPayment } from "../components/CardPayment";
 import { KaspiQr } from "../components/KaspiQr";
 import { Status } from "../components/Layout";
 import { Button, Card, EmptyState, ErrorState, FadeIn, Skeleton } from "../components/ui";
+import { Badge, Squircle } from "../components/ui";
+import type { SavedCard } from "../components/SavedCardsSection";
+import "../components/saved-cards.css";
 import { useAuth } from "../lib/auth-context";
 import { BUNDLE_LABEL_KEY, BUNDLE_PCT } from "../lib/bundles";
 import "../components/bundle-hint.css";
-import { type CardInput, EMPTY_CARD, validateCard } from "../lib/card";
+import {
+  BRAND_LABEL,
+  type CardInput,
+  EMPTY_CARD,
+  formatCardExpiry,
+  toSavedCardPayload,
+  validateCard,
+} from "../lib/card";
 import { type Booking, clock, price, when } from "../lib/format";
 import { type TranslationKey, useI18n } from "../lib/i18n";
 import { messageOf, must, statusOf, useApi } from "../lib/useApi";
@@ -109,13 +119,35 @@ function BookingView({ booking: initial, refresh }: { booking: Booking; refresh:
   const path = { params: { path: { booking_id: booking.booking_id } } };
   // From the first load: a cancelled or expired booking comes back without tickets.
   const screeningId = initial.tickets[0]?.screening_id;
+  const cardsState = useApi(() => api.GET("/api/me/cards").then(must), "me-cards");
+  const savedCards = cardsState.state === "ready" ? cardsState.data : [];
 
-  async function pay(method: "card" | "kaspi", simulateDecline: boolean) {
+  async function pay(
+    method: "card" | "kaspi",
+    simulateDecline: boolean,
+    options?: { savedCardId?: number; saveCard?: CardInput | null },
+  ) {
     setBusyAction("pay");
     setMessage(null);
     try {
-      const body = { method, simulate_decline: simulateDecline };
-      setBooking(await api.POST("/api/bookings/{booking_id}/pay", { ...path, body }).then(must));
+      const body = {
+        method,
+        simulate_decline: simulateDecline,
+        saved_card_id: options?.savedCardId ?? null,
+      };
+      const paid = await api
+        .POST("/api/bookings/{booking_id}/pay", { ...path, body })
+        .then(must);
+      if (options?.saveCard) {
+        try {
+          await api
+            .POST("/api/me/cards", { body: toSavedCardPayload(options.saveCard) })
+            .then(must);
+        } catch {
+          // Ignore 409 duplicate or non-blocking save errors after payment succeeded.
+        }
+      }
+      setBooking(paid);
     } catch (err) {
       const status = statusOf(err);
       // 402: declined, the hold stays, so the customer can try again. 409: hold expired or already paid.
@@ -177,12 +209,13 @@ function BookingView({ booking: initial, refresh }: { booking: Booking; refresh:
             <PayForm
               busyAction={busyAction}
               total={booking.total_amount}
-              onPay={(method, decline) => {
+              savedCards={savedCards}
+              onPay={(method, decline, options) => {
                 if (method === "kaspi") {
                   setMessage(null);
                   setKaspi(true);
                 } else {
-                  void pay(method, decline);
+                  void pay(method, decline, options);
                 }
               }}
               onCancel={cancel}
@@ -230,21 +263,39 @@ function BookingView({ booking: initial, refresh }: { booking: Booking; refresh:
   );
 }
 
+function defaultCardSelection(savedCards: SavedCard[]): number | "new" | null {
+  const valid = savedCards.filter((c) => !c.is_expired);
+  const main = valid.find((c) => c.is_default);
+  if (main) return main.card_id;
+  if (valid.length === 1) return valid[0].card_id;
+  if (valid.length > 1) return null;
+  return "new";
+}
+
 function PayForm({
   busyAction,
   total,
+  savedCards,
   onPay,
   onCancel,
 }: {
   busyAction: "pay" | "cancel" | null;
   total: string;
-  onPay: (method: "card" | "kaspi", simulateDecline: boolean) => void;
+  savedCards: SavedCard[];
+  onPay: (
+    method: "card" | "kaspi",
+    simulateDecline: boolean,
+    options?: { savedCardId?: number; saveCard?: CardInput | null },
+  ) => void;
   onCancel: () => void;
 }) {
   const busy = busyAction !== null;
   const { t } = useI18n();
   const [method, setMethod] = useState<"card" | "kaspi">("card");
   const [decline, setDecline] = useState(false);
+  const [pickedCard, setPickedCard] = useState<number | "new" | undefined>(undefined);
+  const [selectionError, setSelectionError] = useState(false);
+  const [saveNewCard, setSaveNewCard] = useState(false);
   // Card details live only in this form: the API is told the method, never the card.
   const [card, setCard] = useState<CardInput>(EMPTY_CARD);
   const [tried, setTried] = useState(false);
@@ -254,11 +305,23 @@ function PayForm({
     expiry: useRef(null),
     cvc: useRef(null),
   };
+
+  const selectedCard = pickedCard !== undefined ? pickedCard : defaultCardSelection(savedCards);
+
   // Errors appear after the first pay attempt, then follow the typing.
   const errors = tried ? validateCard(card) : {};
+  const usingNewCard = savedCards.length === 0 || selectedCard === "new";
 
   function submit() {
     if (method === "card") {
+      if (!usingNewCard) {
+        if (typeof selectedCard !== "number") {
+          setSelectionError(true);
+          return;
+        }
+        onPay("card", decline, { savedCardId: selectedCard });
+        return;
+      }
       const found = validateCard(card);
       const first = (Object.keys(EMPTY_CARD) as (keyof CardInput)[]).find((key) => found[key]);
       if (first) {
@@ -266,6 +329,8 @@ function PayForm({
         refs[first].current?.focus();
         return;
       }
+      onPay("card", decline, { saveCard: saveNewCard ? card : null });
+      return;
     }
     onPay(method, decline);
   }
@@ -290,7 +355,101 @@ function PayForm({
       </fieldset>
       {method === "card" ? (
         <>
-          <CardPayment card={card} onChange={setCard} errors={errors} disabled={busy} refs={refs} />
+          {savedCards.length > 0 && (
+            <div className="checkout-saved-cards" role="radiogroup" aria-label={t("cards.title")}>
+              <p className="muted small" style={{ margin: 0 }}>
+                {selectedCard === null ? t("cards.selectPrompt") : t("cards.checkoutSavedInfo")}
+              </p>
+              {savedCards.map((item) => {
+                const isSelected = selectedCard === item.card_id;
+                return (
+                  <Squircle
+                    key={item.card_id}
+                    as="label"
+                    radius={12}
+                    className={`checkout-card-option${isSelected ? " is-selected" : ""}${
+                      item.is_expired ? " is-disabled" : ""
+                    }`}
+                  >
+                    <span className="checkout-card-option-left">
+                      <input
+                        type="radio"
+                        name="saved-card"
+                        disabled={busy || item.is_expired}
+                        checked={isSelected}
+                        onChange={() => {
+                          setPickedCard(item.card_id);
+                          setSelectionError(false);
+                        }}
+                      />
+                      <span>
+                        <strong>
+                          {BRAND_LABEL[item.brand]} •••• {item.last4}
+                        </strong>{" "}
+                        <span className="muted small">
+                          {formatCardExpiry(item.exp_month, item.exp_year)}
+                        </span>
+                      </span>
+                    </span>
+                    <span>
+                      {item.is_default && (
+                        <Badge tone="accent" variant="subtle">
+                          {t("cards.mainBadge")}
+                        </Badge>
+                      )}
+                      {item.is_expired && (
+                        <Badge tone="warning" variant="subtle">
+                          {t("cards.expiredBadge")}
+                        </Badge>
+                      )}
+                    </span>
+                  </Squircle>
+                );
+              })}
+
+              <Squircle
+                as="label"
+                radius={12}
+                className={`checkout-card-option${selectedCard === "new" ? " is-selected" : ""}`}
+              >
+                <span className="checkout-card-option-left">
+                  <input
+                    type="radio"
+                    name="saved-card"
+                    disabled={busy}
+                    checked={selectedCard === "new"}
+                    onChange={() => {
+                      setPickedCard("new");
+                      setSelectionError(false);
+                    }}
+                  />
+                  <span>{t("cards.useAnother")}</span>
+                </span>
+              </Squircle>
+
+              {selectionError && (
+                <p className="card-error" role="alert">
+                  {t("cards.selectRequired")}
+                </p>
+              )}
+            </div>
+          )}
+
+          {usingNewCard && (
+            <>
+              <CardPayment card={card} onChange={setCard} errors={errors} disabled={busy} refs={refs} />
+              <label className="choice small">
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  checked={saveNewCard}
+                  onChange={(e) => setSaveNewCard(e.target.checked)}
+                />
+                {t("cards.saveForLater")}
+              </label>
+            </>
+          )}
+
           <label className="choice muted small">
             <input type="checkbox" checked={decline} onChange={(e) => setDecline(e.target.checked)} />
             {t("booking.demoDecline")}

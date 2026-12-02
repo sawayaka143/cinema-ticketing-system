@@ -7,6 +7,7 @@ from app.api import (
     admin_posters,
     admin_sales,
     bookings,
+    cards,
     catalog,
     checkin,
     fake_kaspi,
@@ -28,6 +29,7 @@ app.add_middleware(
 # Every router is mounted under /api. Add new routers here.
 app.include_router(system.router, prefix="/api")
 app.include_router(me.router, prefix="/api")
+app.include_router(cards.router, prefix="/api")
 app.include_router(catalog.router, prefix="/api")
 app.include_router(bookings.router, prefix="/api")
 app.include_router(checkin.router, prefix="/api")

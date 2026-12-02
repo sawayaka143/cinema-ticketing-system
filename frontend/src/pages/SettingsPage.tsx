@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { api } from "../api/client";
 import { AvatarCropModal } from "../components/AvatarCropModal";
 import { AvatarPreviewModal } from "../components/AvatarPreviewModal";
+import { SavedCardsSection } from "../components/SavedCardsSection";
 import { Status } from "../components/Layout";
 import { LogOutIcon, MoonIcon, SunIcon } from "../components/TabIcons";
 import { Button, Card, EmptyState, FadeIn, SegmentedPill, Skeleton, Squircle } from "../components/ui";
@@ -535,6 +536,12 @@ export function SettingsPage() {
           />
         )}
       </FadeIn>
+
+      {session && (
+        <FadeIn direction="up" delay={60}>
+          <SavedCardsSection hasCustomer={!!customer} />
+        </FadeIn>
+      )}
 
       <FadeIn direction="up" delay={80}>
         <Card as="section" elevated className="settings-card">
