@@ -743,8 +743,13 @@
     text-align: left;
   }
 
+  /* "47 tickets" in the reader's language and plural form, from data-unit. */
+  .dash-movies .num > span {
+    display: none;
+  }
+
   .dash-movies .num::after {
-    content: " " attr(data-label);
+    content: attr(data-unit);
   }
 
   .dash-movies li > .num:last-child {
