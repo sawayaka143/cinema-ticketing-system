@@ -1302,3 +1302,42 @@ select {
     transition: none;
   }
 }
+
+/* A paid booking's self-cancel (#154): a quiet link-sized button, then a confirm step. */
+.booking-cancel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--s6);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.booking-cancel p {
+  margin: 0;
+}
+
+.booking-cancel-confirm {
+  padding: var(--s4);
+  border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--border));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bad) 6%, var(--surface));
+}
+
+.booking-cancel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* The button's shape is an SVG path, so the red goes on the path, not the background. */
+.booking-cancel .btn.danger .squircle-svg path {
+  fill: var(--bad);
+  stroke: var(--bad);
+}
+
+.booking-cancel .btn.danger {
+  color: #fff;
+}

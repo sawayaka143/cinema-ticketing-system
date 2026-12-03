@@ -249,6 +249,11 @@
             "title": "Bundle Saving",
             "type": "string"
           },
+          "can_cancel": {
+            "description": "True while I may cancel it: a pending hold, or a paid booking before the screening starts and before check-in (the whole booking, refunded).",
+            "title": "Can Cancel",
+            "type": "boolean"
+          },
           "checked_in_at": {
             "anyOf": [
               {
@@ -277,6 +282,19 @@
             ],
             "description": "Set once paid: one QR code for all seats. Image: GET .../qr.png",
             "title": "Qr Token"
+          },
+          "refunded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a cancelled paid booking was refunded",
+            "title": "Refunded At"
           },
           "seconds_left": {
             "description": "Seconds until the hold ends. 0 unless the booking is pending.",
@@ -316,7 +334,9 @@
           "bundle_saving",
           "tickets",
           "qr_token",
-          "checked_in_at"
+          "checked_in_at",
+          "can_cancel",
+          "refunded_at"
         ],
         "title": "BookingOut",
         "type": "object"
@@ -1403,6 +1423,11 @@
             "title": "Bundle Saving",
             "type": "string"
           },
+          "can_cancel": {
+            "description": "True while I may cancel it: a pending hold, or a paid booking before the screening starts and before check-in (the whole booking, refunded).",
+            "title": "Can Cancel",
+            "type": "boolean"
+          },
           "checked_in_at": {
             "anyOf": [
               {
@@ -1455,6 +1480,19 @@
             "description": "Set once paid: one QR code for all seats. Image: GET .../qr.png",
             "title": "Qr Token"
           },
+          "refunded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a cancelled paid booking was refunded",
+            "title": "Refunded At"
+          },
           "seconds_left": {
             "description": "Seconds until the hold ends. 0 unless the booking is pending.",
             "title": "Seconds Left",
@@ -1506,6 +1544,8 @@
           "tickets",
           "qr_token",
           "checked_in_at",
+          "can_cancel",
+          "refunded_at",
           "movie_title",
           "hall",
           "start_time"
@@ -3451,7 +3491,7 @@
     },
     "/api/bookings/{booking_id}/cancel": {
       "post": {
-        "description": "Cancel my pending hold: the booking becomes 'cancelled' and its seats are free again.\n\nPaid bookings are cancelled (with a refund) by a cashier or manager, not here.",
+        "description": "Cancel my booking; it becomes 'cancelled' and its seats are free again.\n\nA pending hold is simply released. A paid booking is cancelled whole (no single seats) and\nits payment is marked refunded, any time before the screening starts and before anyone has\nentered with its QR code (\u00a76, step 4). Otherwise 409.",
         "operationId": "cancel_booking_api_bookings__booking_id__cancel_post",
         "parameters": [
           {
