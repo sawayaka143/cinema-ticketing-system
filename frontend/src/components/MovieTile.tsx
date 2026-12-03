@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { type Movie, type Screening, price, runtime } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { genreLabel } from "../lib/labels";
 import { Age, Poster } from "./MovieRow";
 
 /** Poster-first tile used in the 2-column phone storefront. */
@@ -37,7 +38,7 @@ export function MovieTile({
         <Age minAge={movie.min_age} />
       </span>
       <span className="tile-meta">
-        {[movie.genres[0], runtime(movie.duration_min, t("movie.hoursShort"), t("movie.minShort"))]
+        {[movie.genres[0] && genreLabel(movie.genres[0], t), runtime(movie.duration_min, t("movie.hoursShort"), t("movie.minShort"))]
           .filter(Boolean)
           .join(" · ")}
       </span>

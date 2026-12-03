@@ -978,13 +978,13 @@ button {
 .movie-day-pill {
   flex: 0 0 auto;
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
-  gap: 0.4rem;
-  min-height: 2.625rem;
-  padding: 0 var(--s4);
-  border-radius: 9999px;
-  border: 1px solid var(--border-control);
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.5625rem 0.875rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
   line-height: 1.1;
@@ -998,8 +998,9 @@ button {
 }
 
 .movie-day-pill:hover:not(.movie-day-pill-active) {
-  border-color: var(--accent);
+  border-color: var(--text-subtle);
   color: var(--text);
+  background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
 }
 
 .movie-day-pill:active {
@@ -1009,6 +1010,7 @@ button {
 .movie-day-weekday {
   font-size: 0.8125rem;
   font-weight: 500;
+  color: inherit;
 }
 
 .movie-day-date {
@@ -1017,14 +1019,23 @@ button {
   color: var(--text);
 }
 
+/* Same language as the storefront day tabs: accent text and outline, no solid block. */
 .movie-day-pill-active {
-  border-color: var(--accent-fill);
-  background: var(--accent-fill);
-  color: var(--on-accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
 }
 
 .movie-day-pill-active .movie-day-date {
-  color: var(--on-accent);
+  color: var(--accent);
+}
+
+[data-color-mode="dark"] .movie-day-pill:not(.movie-day-pill-active) {
+  background: var(--surface-2);
+}
+
+[data-color-mode="dark"] .movie-day-pill-active {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
 }
 
 .movie-times {
@@ -1654,7 +1665,8 @@ button {
   }
 
   .movie-day-pill {
-    padding: 0 var(--s3);
+    min-height: 2.75rem;
+    padding: 0.6875rem var(--s3);
   }
 
   .movie-times {

@@ -4,6 +4,7 @@ import { Badge, Button, Card, EmptyState, ErrorState, FadeIn, Skeleton } from ".
 import { useAuth } from "../lib/auth-context";
 import { type MyBooking, price, when } from "../lib/format";
 import { type TranslationKey, useI18n } from "../lib/i18n";
+import { hallLabel } from "../lib/labels";
 import { must, useApi } from "../lib/useApi";
 
 const STATUS_KEY: Record<MyBooking["status"], TranslationKey> = {
@@ -16,7 +17,13 @@ const STATUS_KEY: Record<MyBooking["status"], TranslationKey> = {
 export function BookingsPage() {
   const { session, ready } = useAuth();
   const { locale, t } = useI18n();
-  const list = useApi(() => api.GET("/api/me/bookings").then(must), session?.user.id ?? "anon");
+  // Only once we know someone is logged in: an anonymous request can only come back 401.
+  const list = useApi(
+    () => api.GET("/api/me/bookings").then(must),
+    session?.user.id ?? "anon",
+    undefined,
+    { enabled: ready && session !== null },
+  );
 
   return (
     <FadeIn direction="up">
@@ -77,7 +84,7 @@ export function BookingsPage() {
                     {b.start_time
                       ? when(b.start_time, locale)
                       : t("bookings.bookedAt", { when: when(b.booking_time, locale) })}
-                    {b.hall && ` · ${b.hall}`}
+                    {b.hall && ` · ${hallLabel(b.hall, t)}`}
                     {b.tickets.length > 0 &&
                       ` · ${t(b.tickets.length === 1 ? "bookings.seatOne" : "bookings.seatMany", { count: b.tickets.length })}`}
                   </span>

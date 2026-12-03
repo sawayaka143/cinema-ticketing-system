@@ -1,6 +1,8 @@
 import { Link } from "react-router";
 import { prefetchSeatMap } from "../../lib/catalogCache";
 import { type Screening, price, timeOf } from "../../lib/format";
+import { useI18n } from "../../lib/i18n";
+import { hallLabel } from "../../lib/labels";
 import { Squircle } from "./Squircle";
 
 export interface ShowtimeChipProps {
@@ -9,6 +11,7 @@ export interface ShowtimeChipProps {
 }
 
 export function ShowtimeChip({ screening, className = "" }: ShowtimeChipProps) {
+  const { t } = useI18n();
   const formatTone =
     screening.hall.hall_type === "IMAX"
       ? "chip-type-imax"
@@ -44,7 +47,7 @@ export function ShowtimeChip({ screening, className = "" }: ShowtimeChipProps) {
         <span className="chip-hall">
           <strong className={`chip-type ${formatTone}`}>{screening.hall.hall_type}</strong>
           <span className="chip-sep" aria-hidden="true">·</span>
-          <span className="chip-hall-name">{screening.hall.name}</span>
+          <span className="chip-hall-name">{hallLabel(screening.hall.name, t)}</span>
         </span>
       </span>
     </Squircle>
