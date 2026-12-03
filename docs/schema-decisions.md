@@ -255,8 +255,9 @@ ORDER BY occupancy_pct ASC;
 2. **Pay**: FastAPI reads `booking_total`, INSERTs a PAYMENT. On `success`: set `paid_at` and booking → `paid`. On `failed`: keep the failed row; the customer may retry until the hold expires.
 3. **Expiry**: a `pg_cron` job every minute sets `pending` bookings past `hold_expires_at` to `expired` and **deletes their tickets** (seats become free). The lazy check in step 1 covers the gap between cron runs.
 4. **Cancel**:
-   - A customer may cancel only their own `pending` booking → `cancelled`, tickets deleted.
-   - A `paid` booking is cancelled only by cashier/manager → booking `cancelled`, tickets deleted, the success payment → `refunded` + `refunded_at`. Whole booking only, no partial refunds. Logged in AUDIT_LOG.
+   - A customer may cancel their own `pending` booking → `cancelled`, tickets deleted.
+   - A customer may also cancel their own **`paid`** booking (#154), any time **before the screening starts** and **before check-in** (`checked_in_at IS NULL`) → booking `cancelled`, tickets deleted (seats free again), the success payment → `refunded` + `refunded_at`. Whole booking only, no partial refunds. Otherwise `409`. Not in AUDIT_LOG (a customer, not a staff write). The API tells the page whether this is still allowed (`can_cancel`).
+   - A cashier/manager can do the same refund for any paid booking → same result, logged in AUDIT_LOG with a reason.
 
 Bookings are never deleted; only their tickets are.
 

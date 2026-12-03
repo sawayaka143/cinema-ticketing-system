@@ -16,7 +16,18 @@ from sqlalchemy.orm import Session
 from app.api.bookings import expire_stale_holds
 from app.auth import CurrentUser, get_current_user
 from app.main import app
-from app.models import Booking, Customer, Hall, Movie, Screening, Seat, Ticket, TicketType
+from app.models import (
+    Booking,
+    Customer,
+    Hall,
+    Movie,
+    Payment,
+    Screening,
+    Seat,
+    Staff,
+    Ticket,
+    TicketType,
+)
 
 START = datetime(2030, 1, 1, 18, 0, tzinfo=UTC)
 
@@ -204,14 +215,88 @@ def test_cancel_pending_hold_frees_seats(client: TestClient, db: Session, as_me,
     assert _tickets(db, booking) == 0
 
 
-def test_cancel_paid_booking_is_409(client: TestClient, db: Session, as_me, make_booking):
+def _paid(db: Session, booking: Booking) -> Payment:
+    """The successful payment a paid booking always has."""
+    payment = Payment(
+        booking_id=booking.booking_id,
+        amount=Decimal("2000.00"),
+        method="card",
+        status="success",
+        paid_at=datetime.now(UTC),
+    )
+    db.add(payment)
+    db.flush()
+    return payment
+
+
+def test_cancel_paid_booking_refunds_and_frees_seats(
+    client: TestClient, db: Session, world, as_me, make_booking
+):
+    booking = make_booking(status="paid", seats=(0, 1))
+    payment = _paid(db, booking)
+    assert client.get(f"/api/bookings/{booking.booking_id}").json()["can_cancel"] is True
+
+    res = client.post(f"/api/bookings/{booking.booking_id}/cancel")
+
+    assert res.status_code == 200
+    body = res.json()
+    assert (body["status"], body["tickets"], body["can_cancel"]) == ("cancelled", [], False)
+    assert body["refunded_at"] is not None
+    assert _status(db, booking) == "cancelled"
+    assert _tickets(db, booking) == 0
+    db.refresh(payment)
+    assert payment.status == "refunded" and payment.refunded_at is not None
+    # The seats are free again for someone else.
+    again = make_booking(customer=world["other_customer"], status="paid", seats=(0, 1))
+    assert _tickets(db, again) == 2
+
+
+def test_cancel_checked_in_paid_booking_is_409(
+    client: TestClient, db: Session, as_me, make_booking
+):
     booking = make_booking(status="paid")
+    payment = _paid(db, booking)
+    door, _ = _customer(db, "door@test.kz")
+    staff = Staff(auth_user_id=door.id, full_name="Door", role="cashier")
+    db.add(staff)
+    db.flush()
+    booking.checked_in_at = datetime.now(UTC)
+    booking.checked_in_by_staff_id = staff.staff_id
+    booking.qr_token = uuid.uuid4().hex
+    db.flush()
+    assert client.get(f"/api/bookings/{booking.booking_id}").json()["can_cancel"] is False
 
     res = client.post(f"/api/bookings/{booking.booking_id}/cancel")
 
     assert res.status_code == 409
     assert _status(db, booking) == "paid"
     assert _tickets(db, booking) == 1
+    db.refresh(payment)
+    assert payment.status == "success"
+
+
+def test_cancel_paid_booking_after_start_is_409(
+    client: TestClient, db: Session, world, as_me, make_booking
+):
+    booking = make_booking(status="paid")
+    _paid(db, booking)
+    world["screenings"][0].start_time = datetime.now(UTC) - timedelta(minutes=5)
+    db.flush()
+    assert client.get(f"/api/bookings/{booking.booking_id}").json()["can_cancel"] is False
+
+    res = client.post(f"/api/bookings/{booking.booking_id}/cancel")
+
+    assert res.status_code == 409
+    assert res.json()["detail"] == "The screening has already started"
+    assert _status(db, booking) == "paid"
+
+
+def test_cancel_cancelled_booking_is_409(client: TestClient, as_me, make_booking):
+    booking = make_booking(status="cancelled", seats=())
+
+    res = client.post(f"/api/bookings/{booking.booking_id}/cancel")
+
+    assert res.status_code == 409
 
 
 def test_cancel_expired_hold_is_409(client: TestClient, as_me, make_booking):

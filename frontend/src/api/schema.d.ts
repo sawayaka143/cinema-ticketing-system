@@ -321,9 +321,11 @@ export interface paths {
         put?: never;
         /**
          * Cancel Booking
-         * @description Cancel my pending hold: the booking becomes 'cancelled' and its seats are free again.
+         * @description Cancel my booking; it becomes 'cancelled' and its seats are free again.
          *
-         *     Paid bookings are cancelled (with a refund) by a cashier or manager, not here.
+         *     A pending hold is simply released. A paid booking is cancelled whole (no single seats) and
+         *     its payment is marked refunded, any time before the screening starts and before anyone has
+         *     entered with its QR code (§6, step 4). Otherwise 409.
          */
         post: operations["cancel_booking_api_bookings__booking_id__cancel_post"];
         delete?: never;
@@ -892,6 +894,11 @@ export interface components {
              * @description What the bundle took off the total (0 if none).
              */
             bundle_saving: string;
+            /**
+             * Can Cancel
+             * @description True while I may cancel it: a pending hold, or a paid booking before the screening starts and before check-in (the whole booking, refunded).
+             */
+            can_cancel: boolean;
             /** Checked In At */
             checked_in_at: string | null;
             /**
@@ -904,6 +911,11 @@ export interface components {
              * @description Set once paid: one QR code for all seats. Image: GET .../qr.png
              */
             qr_token: string | null;
+            /**
+             * Refunded At
+             * @description When a cancelled paid booking was refunded
+             */
+            refunded_at: string | null;
             /**
              * Seconds Left
              * @description Seconds until the hold ends. 0 unless the booking is pending.
@@ -1307,6 +1319,11 @@ export interface components {
              * @description What the bundle took off the total (0 if none).
              */
             bundle_saving: string;
+            /**
+             * Can Cancel
+             * @description True while I may cancel it: a pending hold, or a paid booking before the screening starts and before check-in (the whole booking, refunded).
+             */
+            can_cancel: boolean;
             /** Checked In At */
             checked_in_at: string | null;
             /** Hall */
@@ -1326,6 +1343,11 @@ export interface components {
              * @description Set once paid: one QR code for all seats. Image: GET .../qr.png
              */
             qr_token: string | null;
+            /**
+             * Refunded At
+             * @description When a cancelled paid booking was refunded
+             */
+            refunded_at: string | null;
             /**
              * Seconds Left
              * @description Seconds until the hold ends. 0 unless the booking is pending.

@@ -80,6 +80,11 @@ class BookingOut(BaseModel):
         description="Set once paid: one QR code for all seats. Image: GET .../qr.png"
     )
     checked_in_at: datetime | None
+    can_cancel: bool = Field(
+        description="True while I may cancel it: a pending hold, or a paid booking before the "
+        "screening starts and before check-in (the whole booking, refunded)."
+    )
+    refunded_at: datetime | None = Field(description="When a cancelled paid booking was refunded")
 
 
 def expire_stale_holds(
@@ -141,6 +146,22 @@ def _booking_out(db: Session, booking: Booking) -> BookingOut:
     if booking.status == "pending":
         left = booking.hold_expires_at - datetime.now(UTC)
         seconds_left = max(0, int(left.total_seconds()))
+    starts = _starts_at(db, booking.booking_id) if booking.status == "paid" else None
+    can_cancel = booking.status == "pending" or (
+        booking.status == "paid"
+        and booking.checked_in_at is None
+        and starts is not None
+        and starts > datetime.now(UTC)
+    )
+    refunded_at = (
+        db.scalar(
+            select(Payment.refunded_at).where(
+                Payment.booking_id == booking.booking_id, Payment.status == "refunded"
+            )
+        )
+        if booking.status == "cancelled"
+        else None
+    )
     return BookingOut(
         booking_id=booking.booking_id,
         status=booking.status,
@@ -153,6 +174,18 @@ def _booking_out(db: Session, booking: Booking) -> BookingOut:
         tickets=tickets,
         qr_token=booking.qr_token if booking.status == "paid" else None,
         checked_in_at=booking.checked_in_at,
+        can_cancel=can_cancel,
+        refunded_at=refunded_at,
+    )
+
+
+def _starts_at(db: Session, booking_id: int) -> datetime | None:
+    """When the screening of this booking starts (None once its tickets are gone)."""
+    return db.scalar(
+        select(Screening.start_time)
+        .join(Ticket, Ticket.screening_id == Screening.screening_id)
+        .where(Ticket.booking_id == booking_id)
+        .limit(1)
     )
 
 
@@ -417,20 +450,49 @@ def get_booking(booking_id: int, user: CurrentUserDep, db: SessionDep) -> Bookin
 
 @router.post("/bookings/{booking_id}/cancel", response_model=BookingOut)
 def cancel_booking(booking_id: int, user: CurrentUserDep, db: SessionDep) -> BookingOut:
-    """Cancel my pending hold: the booking becomes 'cancelled' and its seats are free again.
+    """Cancel my booking; it becomes 'cancelled' and its seats are free again.
 
-    Paid bookings are cancelled (with a refund) by a cashier or manager, not here.
+    A pending hold is simply released. A paid booking is cancelled whole (no single seats) and
+    its payment is marked refunded, any time before the screening starts and before anyone has
+    entered with its QR code (§6, step 4). Otherwise 409.
     """
     expire_stale_holds(db)
     booking = _own_booking(db, user, booking_id, lock=True)
+    if booking.status == "paid":
+        return _cancel_paid(db, booking)
     if booking.status != "pending":
         db.rollback()
         detail = (
             "The hold has expired"
             if booking.status == "expired"
-            else f"Only a pending booking can be cancelled (it is {booking.status})"
+            else f"This booking can't be cancelled (it is {booking.status})"
         )
         raise HTTPException(status.HTTP_409_CONFLICT, detail)
+    booking.status = "cancelled"
+    db.execute(delete(Ticket).where(Ticket.booking_id == booking.booking_id))
+    db.commit()
+    return _booking_out(db, booking)
+
+
+def _cancel_paid(db: Session, booking: Booking) -> BookingOut:
+    """The customer's own refund: the whole booking, before the show and before check-in."""
+    if booking.checked_in_at is not None:
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, "You have already entered with this ticket")
+    starts = _starts_at(db, booking.booking_id)
+    if starts is None or starts <= datetime.now(UTC):
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, "The screening has already started")
+    payment = db.scalar(
+        select(Payment)
+        .where(Payment.booking_id == booking.booking_id, Payment.status == "success")
+        .with_for_update()
+    )
+    if payment is None:  # a paid booking always has one (the payment endpoint sets both)
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, "No successful payment to refund")
+    payment.status = "refunded"
+    payment.refunded_at = db.scalar(select(func.now()))
     booking.status = "cancelled"
     db.execute(delete(Ticket).where(Ticket.booking_id == booking.booking_id))
     db.commit()

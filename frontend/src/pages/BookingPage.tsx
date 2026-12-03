@@ -106,7 +106,7 @@ export function BookingPage() {
 
 function BookingView({ booking: initial, refresh }: { booking: Booking; refresh: () => void }) {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [booking, setBooking] = useState(initial);
   const [busyAction, setBusyAction] = useState<"pay" | "cancel" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -227,10 +227,15 @@ function BookingView({ booking: initial, refresh }: { booking: Booking; refresh:
 
           {booking.status === "paid" && <PaidTickets booking={booking} />}
 
+          {booking.status === "paid" && booking.can_cancel && (
+            <CancelPaid booking={booking} busy={busyAction === "cancel"} onConfirm={cancel} />
+          )}
+
           {(booking.status === "cancelled" || booking.status === "expired") && (
             <div className="booking-ended-actions">
               <p className="muted">
                 {booking.status === "expired" ? t("booking.expiredHint") : t("booking.cancelledHint")}
+                {booking.refunded_at && <> {t("booking.refundedAt", { when: when(booking.refunded_at, locale) })}</>}
               </p>
               {screeningId ? (
                 <Button variant="solid" onClick={() => navigate(`/screenings/${screeningId}`)}>
@@ -477,6 +482,42 @@ function PayForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * A paid booking can be cancelled whole until the screening starts and before anyone has entered
+ * with its QR code (the API says so in `can_cancel`). Two steps, so it can't happen by accident.
+ */
+function CancelPaid({ booking, busy, onConfirm }: { booking: Booking; busy: boolean; onConfirm: () => void }) {
+  const { t } = useI18n();
+  const [asking, setAsking] = useState(false);
+
+  if (!asking) {
+    return (
+      <div className="booking-cancel">
+        <p className="muted small">{t("booking.cancelPaidHint")}</p>
+        <Button variant="ghost" size="sm" onClick={() => setAsking(true)}>
+          {t("booking.cancelPaid")}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="booking-cancel booking-cancel-confirm" role="alertdialog" aria-labelledby="cancel-title">
+      <p>
+        <b id="cancel-title">{t("booking.cancelConfirmTitle")}</b>{" "}
+        {t("booking.cancelConfirmText", { count: booking.tickets.length, total: price(booking.total_amount) })}
+      </p>
+      <div className="booking-cancel-actions">
+        <Button variant="solid" size="sm" className="danger" loading={busy} onClick={onConfirm}>
+          {t("booking.cancelConfirmYes")}
+        </Button>
+        <Button variant="ghost" size="sm" disabled={busy} onClick={() => setAsking(false)}>
+          {t("booking.cancelKeep")}
+        </Button>
+      </div>
+    </div>
   );
 }
 
