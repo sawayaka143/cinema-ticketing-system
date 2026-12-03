@@ -5,6 +5,8 @@ Safe to run again: existing halls, movies and screenings are skipped, not duplic
 `python -m app.seed --relayout all` (or --relayout "Hall 3") only rebuilds the seats and type of
 existing halls from the plans below (no movies or screenings are added), and only while no ticket
 was ever sold for any of them.
+`python -m app.seed --hall-types` only sets each existing hall's format (2D / 3D / IMAX) from the
+plans below. Seats, tickets, movies and screenings stay as they are, so it is safe with sales.
 Refuses to run when APP_ENV=production, unless --allow-production is passed
 (a deliberate one-off, e.g. the demo seed before the final defence).
 """
@@ -39,7 +41,8 @@ class HallPlan:
     price: Decimal
 
 
-# Every hall is IMAX style: 9 rows of 3 seats, aisle, 8 in the middle, aisle, 3.
+# Every hall has the same seat map: 9 rows of 3 seats, aisle, 8 in the middle, aisle, 3.
+# Their formats differ: Hall 1 is 2D, Hall 2 is 3D, Hall 3 is IMAX (#155).
 IMAX_ROWS = 9
 IMAX_SEATS = 14
 IMAX_AISLES = (3, 11)
@@ -48,7 +51,7 @@ IMAX_VIP_ROWS = (5, 6)
 HALLS = [
     HallPlan(
         "Hall 1",
-        "IMAX",
+        "2D",
         IMAX_ROWS,
         IMAX_SEATS,
         IMAX_AISLES,
@@ -58,7 +61,7 @@ HALLS = [
     ),
     HallPlan(
         "Hall 2",
-        "IMAX",
+        "3D",
         IMAX_ROWS,
         IMAX_SEATS,
         IMAX_AISLES,
@@ -207,6 +210,21 @@ def relayout(db: Session, hall_name: str) -> int:
     return len(seats)
 
 
+def sync_hall_types(db: Session) -> list[str]:
+    """Set each existing hall's format from its plan; returns "Hall 1: IMAX -> 2D" for each change.
+
+    Only `hall.hall_type` changes: seats, tickets and screenings stay, so this is safe with sales.
+    """
+    changed = []
+    for plan in HALLS:
+        hall = db.scalar(select(Hall).where(Hall.name == plan.name))
+        if hall is not None and hall.hall_type != plan.hall_type:
+            changed.append(f"{plan.name}: {hall.hall_type} -> {plan.hall_type}")
+            hall.hall_type = plan.hall_type
+    db.flush()
+    return changed
+
+
 def seed(db: Session) -> dict[str, int]:
     added = {"halls": 0, "seats": 0, "movies": 0, "screenings": 0}
 
@@ -234,6 +252,7 @@ def seed(db: Session) -> dict[str, int]:
         added["movies"] += 1
     db.flush()
 
+    sync_hall_types(db)  # halls seeded before #155 were all IMAX
     halls = {h.name: h for h in db.scalars(select(Hall))}
     for plan in HALLS:
         if plan.name in halls:
@@ -296,6 +315,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         default=[],
         help='only rebuild existing halls from their plans (no tickets sold); repeat, or "all"',
     )
+    parser.add_argument(
+        "--hall-types",
+        action="store_true",
+        help="only set the existing halls' formats (2D / 3D / IMAX) from the plans",
+    )
     args = parser.parse_args(argv)
     if get_settings().app_env == "production":
         if not args.allow_production:
@@ -305,6 +329,10 @@ def main(argv: Sequence[str] | None = None) -> None:
             )
         print("WARNING: seeding the PRODUCTION database (--allow-production).")
     with Session(get_engine()) as db, db.begin():
+        if args.hall_types:
+            changed = sync_hall_types(db)
+            print("; ".join(changed) if changed else "Every hall already has its format")
+            return
         names = [p.name for p in HALLS] if "all" in args.relayout else args.relayout
         refused = []
         for name in names:
