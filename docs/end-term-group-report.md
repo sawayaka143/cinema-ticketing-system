@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | 24B031763 | Yeskenov Aldiyar | `@sawayaka143` | Team Lead, Repo Owner, Infrastructure & DevOps (Supabase, Vercel, CI/CD, secrets), Database Schema, UI/UX & Frontend Lead (desktop & mobile viewport, UX & performance), Backend Core & optimization |
 | 2 | 24B031998 | Saparkhan Sanzhar | `@Sanzhar872` | Backend Lead & Application Features (booking, hold/expiry, refunds, QR check-in, manager/admin APIs, Demo Kaspi QR, 3D IMAX hall viewer, sales & Excel export) |
-| 3 | 24B032107 | Shakarbekov Zhakhongir | `@Zhakha749` | Frontend & Booking Features (3D hall plan & ticket types per seat, bank card payment form, family/group discounts) |
+| 3 | 24B032107 | Shakarbekov Zhakhongir | `@Zhakha749` | Frontend & Booking Features (3D hall plan & ticket types per seat, bank card payment form, family/group discounts), database table design (with the team), admin panel frontend & test data (with Sanzhar) |
 | 4 | *[TBD]* | Tileuzhan Aiaulym | `@Ayalammn` | Localization / i18n (language switcher and page translations) |
 
 ## 2. Project overview
@@ -125,6 +125,7 @@ Live production screenshots captured from [https://cinema-web-zeta.vercel.app](h
 |---|---|---|
 | **Claude Code & Antigravity** (Gemini 4 Hydrogen, Opus 5.5, Neon, Fable 5.2, 3.8 Flash, Haiku) — *Aldiyar Yeskenov* | UI/UX layout planning (Kino.kz mood board), React/TypeScript component scaffolding, mobile viewport optimization (360–430px), EN/KZ/RU i18n, FastAPI endpoint scaffolding, `pytest` generation, and debugging production API latency | Verified every UI change visually in desktop and mobile viewports, closed UX gaps manually, corrected AI-generated Kazakh/Russian strings, enforced `ui/` primitives, and ran `ruff`, `pytest`, `oxlint`, `tsc -b`, and `vite build` before merging. |
 | **Spec-review & grilling skills** — *Aldiyar Yeskenov* | Stress-testing GitHub issue specs and edge cases (hold expiry, seat conflicts, error states) before writing code | Added missing UX controls (e.g., Cancel Hold button), aligned all endpoints with `docs/schema-decisions.md`, and rejected unnecessary abstractions. |
+| **Claude (claude.ai agent mode + Codespace, Claude Code)** (Opus 5.5) — *Zhakhongir Shakarbekov* | Database table design review with the team (→ migrations #25, #26), admin panel frontend and test data with Sanzhar (#138), 3D hall plan and ticket type per seat (#134), bank card form with Luhn check (#140), family/group −10% deals with tests (#142), local Supabase + Codespace setup | Read every diff, tested each flow by hand in a local Codespace build (e.g. 2 adult + 2 child → 7 650 ₸, −850 ₸), ran `ruff`, `pytest`, `oxlint`, `tsc -b` and `vite build`, regenerated `openapi.json` / `schema.d.ts`, fixed AI mistakes (line length, stacked PR base); card data never leaves the browser. |
 
 ### How we tested
 
@@ -139,7 +140,7 @@ Live production screenshots captured from [https://cinema-web-zeta.vercel.app](h
 
 | Problem or task | Who | Priority | Deadline |
 |---|---|---|---|
-| Complete individual sections in `AI_USAGE.md` | Sanzhar, Zhakhongir, Aiaulym | High | Before Friday 09:00 |
+| Complete individual sections in `AI_USAGE.md` | Sanzhar, Aiaulym | High | Before Friday 09:00 |
 | Add storefront keyword search input for movie titles on `MoviesPage.tsx` | Aldiyar / Sanzhar | Medium | Week 14 |
 | Add `e2e/` Playwright smoke tests and PostHog booking-funnel analytics | Aldiyar | Medium | Week 14–15 |
 | Rehearse 9 defence questions (`docs/status-checks/final-defence.md`) and live demo | Whole team | High | Week 15 Demo |
