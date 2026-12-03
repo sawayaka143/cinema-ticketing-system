@@ -14,6 +14,7 @@ import {
   nextDays,
 } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { genreLabel } from "../lib/labels";
 import { must, useApi } from "../lib/useApi";
 import { PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 
@@ -119,8 +120,10 @@ export function MoviesPage() {
     if (week.state !== "ready") return [];
     const found = new Set<string>();
     for (const s of week.data) for (const g of s.movie.genres) found.add(g);
-    return Array.from(found).sort((a, b) => a.localeCompare(b));
-  }, [week]);
+    return Array.from(found)
+      .map((name) => ({ name, label: genreLabel(name, t) }))
+      .sort((a, b) => a.label.localeCompare(b.label, locale));
+  }, [week, t, locale]);
 
   const activeFormat = formats.includes(formatParam) ? formatParam : "";
   const activeGenre = genreParam;
@@ -262,8 +265,8 @@ export function MoviesPage() {
           <select value={activeGenre} onChange={(e) => setFilter("genre", e.target.value)}>
             <option value="">{t("filters.allGenres")}</option>
             {genres.map((g) => (
-              <option key={g} value={g}>
-                {g}
+              <option key={g.name} value={g.name}>
+                {g.label}
               </option>
             ))}
           </select>

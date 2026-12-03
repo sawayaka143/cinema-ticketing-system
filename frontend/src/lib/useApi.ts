@@ -22,11 +22,16 @@ export function primeCache<T>(cacheKey: string, data: T) {
  *
  * With a `cacheKey`, the last known data is shown at once and refreshed in the background.
  * Use it for catalog data only; seat maps and bookings must always come from the network.
+ *
+ * With `enabled: false` nothing is requested and the state stays "loading". Use it for
+ * logged-in endpoints until the session is known, so the browser never sends a request
+ * that can only come back 401.
  */
 export function useApi<T>(
   load: () => Promise<T>,
   key: string | number,
   cacheKey?: string,
+  { enabled = true }: { enabled?: boolean } = {},
 ): Loadable<T> {
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick((t) => t + 1), []);
@@ -35,6 +40,7 @@ export function useApi<T>(
   const run = useEffectEvent(load);
 
   useEffect(() => {
+    if (!enabled) return;
     let live = true;
     run()
       .then((data) => {
@@ -50,10 +56,11 @@ export function useApi<T>(
     return () => {
       live = false;
     };
-  }, [requestKey, cacheKey]);
+  }, [requestKey, cacheKey, enabled]);
 
-  const current: LoadableState<T> =
-    result?.key === requestKey
+  const current: LoadableState<T> = !enabled
+    ? { state: "loading" }
+    : result?.key === requestKey
       ? result.value
       : cacheKey && cache.has(cacheKey)
         ? { state: "ready", data: cache.get(cacheKey) as T }

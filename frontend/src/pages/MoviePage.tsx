@@ -7,6 +7,7 @@ import { Card, EmptyState, ErrorState, FadeIn, Skeleton } from "../components/ui
 import { type MovieWithScreenings, movieKey } from "../lib/catalogCache";
 import { type Screening, dayOf, nextDays, runtime } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { genreLabel } from "../lib/labels";
 import { must, useApi } from "../lib/useApi";
 
 export function MoviePage() {
@@ -67,7 +68,7 @@ export function MoviePage() {
     byDay.set(key, [...(byDay.get(key) ?? []), s]);
   }
   const facts = [
-    ...movie.genres,
+    ...movie.genres.map((g) => genreLabel(g, t)),
     runtime(movie.duration_min, t("movie.hoursShort"), t("movie.minShort")),
     movie.release_year,
   ];

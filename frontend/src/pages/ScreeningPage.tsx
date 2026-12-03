@@ -11,6 +11,7 @@ import { bundleFor, bundleSaving } from "../lib/bundles";
 import { fetchSeatMap, screeningKey } from "../lib/catalogCache";
 import { price, span, type Seat } from "../lib/format";
 import { type TranslationKey, useI18n } from "../lib/i18n";
+import { hallLabel } from "../lib/labels";
 import { messageOf, must, statusOf, useApi } from "../lib/useApi";
 import { PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 
@@ -267,7 +268,7 @@ export function ScreeningPage() {
             </Link>
             <div className="screening-heading-text">
               <h1>
-                {s.hall.name} · {s.hall.hall_type}
+                {hallLabel(s.hall.name, t)} · {s.hall.hall_type}
               </h1>
               <p className="meta">
                 {span(s)} · {t("screening.fromPrice", { price: price(s.base_price) })}

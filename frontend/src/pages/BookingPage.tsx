@@ -47,6 +47,9 @@ export function BookingPage() {
   const page = useApi(
     () => api.GET("/api/bookings/{booking_id}", { params: { path: { booking_id: bookingId } } }).then(must),
     `${bookingId}:${reload}:${session ? 1 : 0}`,
+    undefined,
+    // Wait for the session: without a token the API can only answer 401.
+    { enabled: ready && session !== null },
   );
 
   if (!ready) {

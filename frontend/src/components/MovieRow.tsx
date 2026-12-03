@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { type Movie, type Screening, runtime } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { genreLabel } from "../lib/labels";
 import { Badge } from "./ui/Badge";
 import { Card } from "./ui/Card";
 import { ShowtimeChip } from "./ui/ShowtimeChip";
@@ -36,11 +37,12 @@ export function Poster({ movie, priority = false }: { movie: Movie; priority?: b
 }
 
 export function Age({ minAge }: { minAge: number }) {
+  const { t } = useI18n();
   return (
     <Badge
       tone="neutral"
       variant="outline"
-      aria-label={`Age ${minAge} and over`}
+      aria-label={t("label.ageAria", { age: minAge })}
       className="age-badge"
     >
       {minAge}+
@@ -67,7 +69,10 @@ export function MovieRow({ movie, screenings, priority = false }: { movie: Movie
               <Age minAge={movie.min_age} />
             </div>
             <p className="meta">
-              {[...movie.genres, runtime(movie.duration_min, t("movie.hoursShort"), t("movie.minShort"))].join(" · ")}
+              {[
+                ...movie.genres.map((g) => genreLabel(g, t)),
+                runtime(movie.duration_min, t("movie.hoursShort"), t("movie.minShort")),
+              ].join(" · ")}
             </p>
             {movie.description && <p className="film-synopsis">{movie.description}</p>}
           </div>
