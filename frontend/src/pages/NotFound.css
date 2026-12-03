@@ -1,0 +1,226 @@
+
+.not-found {
+  --nf-bg: #f7f4ed;
+  --nf-card: #fffdf8;
+  --nf-text: #25251f;
+  --nf-muted: #77766e;
+  --nf-accent: #bd9148;
+  --nf-border: #e8e1d4;
+
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+  background: var(--nf-bg);
+  color: var(--nf-text);
+  text-align: center;
+}
+
+[data-color-mode="dark"] .not-found {
+  --nf-bg: #171a20;
+  --nf-card: #222630;
+  --nf-text: #f5f1e9;
+  --nf-muted: #a5a5a0;
+  --nf-accent: #e5bc72;
+  --nf-border: #393d46;
+}
+
+.not-found__content {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.not-found__brand {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.not-found__brand-icon {
+  color: var(--nf-accent);
+  font-size: 21px;
+}
+
+.not-found__visual {
+  position: relative;
+  margin: 42px 0 30px;
+}
+
+.not-found__ticket {
+  width: 240px;
+  height: 145px;
+  border: 2px dashed var(--nf-accent);
+  border-radius: 18px;
+  background: var(--nf-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  transform: rotate(-7deg);
+  box-shadow: 12px 15px 0 rgba(189, 145, 72, 0.12);
+}
+
+.not-found__ticket > span:first-child {
+  font-size: 76px;
+  font-weight: 900;
+  letter-spacing: -7px;
+}
+
+.not-found__ticket-line {
+  height: 75px;
+  border-left: 2px dashed var(--nf-border);
+}
+
+.not-found__ticket-star {
+  color: var(--nf-accent);
+  font-size: 22px;
+}
+
+.not-found__decoration {
+  position: absolute;
+  inset: -20px -25px;
+  pointer-events: none;
+}
+
+.not-found__decoration span {
+  position: absolute;
+  color: var(--nf-accent);
+  font-size: 23px;
+}
+
+.not-found__decoration span:nth-child(1) {
+  top: 0;
+  right: 0;
+}
+
+.not-found__decoration span:nth-child(2) {
+  bottom: 0;
+  left: 0;
+}
+
+.not-found__decoration span:nth-child(3) {
+  bottom: 10px;
+  right: -15px;
+  font-size: 13px;
+}
+
+.not-found__code {
+  color: var(--nf-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 0 0 12px;
+}
+
+.not-found h1 {
+  font-size: clamp(28px, 6vw, 42px);
+  line-height: 1.15;
+  margin: 0;
+  font-weight: 800;
+}
+
+.not-found__description {
+  max-width: 390px;
+  color: var(--nf-muted);
+  line-height: 1.7;
+  margin: 16px 0 25px;
+}
+
+.not-found__button {
+  width: min(100%, 300px);
+  min-height: 52px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--nf-accent);
+  color: #201b12;
+  font-size: 15px;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.not-found__button:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+.not-found__button:focus-visible {
+  outline: 3px solid var(--nf-text);
+  outline-offset: 4px;
+}
+
+.not-found__footer {
+  color: var(--nf-muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 45px;
+}
+
+@media (max-width: 480px) {
+  .not-found {
+    min-height: 65vh;
+    padding: 32px 18px;
+  }
+
+  .not-found__visual {
+    margin: 35px 0 25px;
+  }
+
+  .not-found__ticket {
+    width: 205px;
+    height: 125px;
+  }
+
+  .not-found__ticket > span:first-child {
+    font-size: 63px;
+  }
+
+  .not-found__button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found__button {
+    transition: none;
+  }
+}
+
+.notfound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin: 4rem auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.notfound__code {
+  margin: 0;
+  font-size: clamp(5rem, 24vw, 9rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent, currentColor); /* use your real accent variable */
+}
+
+.notfound h1 { margin: 0; }
+.notfound p.muted { max-width: 26rem; margin: 0 0 0.75rem; }
+
+
+
+@media (max-width: 640px) {
+  .notfound { margin: 2rem 1rem; }
+  .notfound .btn, .notfound a { width: 100%; } /* full-width button on phones */
+}

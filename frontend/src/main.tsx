@@ -5,7 +5,7 @@ import "./index.css";
 import "./booking.css";
 import "./manager.css";
 import "./admin.css";
-import { Layout, Status } from "./components/Layout";
+import { Layout } from "./components/Layout";
 import { AuthProvider } from "./lib/auth";
 import { I18nProvider } from "./lib/i18n";
 import { applyColorMode, readColorMode, ThemeProvider } from "./lib/theme";
@@ -19,6 +19,7 @@ import { MoviePage } from "./pages/MoviePage";
 import { MoviesPage } from "./pages/MoviesPage";
 import { ScreeningPage } from "./pages/ScreeningPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { NotFound } from "./pages/NotFound";
 
 const THEME_PRESETS = new Set(["spruce", "cobalt", "noir", "plum"]);
 const themeParam = new URLSearchParams(window.location.search).get("theme");
@@ -46,7 +47,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="manager" element={<ManagerPage />} />
                 <Route path="admin" element={<AdminPage />} />
-                <Route path="*" element={<Status>Page not found.</Status>} />
+                <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
           </BrowserRouter>
