@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { api } from "../api/client";
 import { MovieRow } from "../components/MovieRow";
 import { MovieTile } from "../components/MovieTile";
+import "../components/catalog-filters.css";
 import { Button, EmptyState, ErrorState, FadeIn, ProgramSkeleton } from "../components/ui";
 import { WEEK_KEY, primeFromWeek, toScreening } from "../lib/catalogCache";
 import {
@@ -19,6 +20,19 @@ import { PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 type DayMovieRow = { movie: Movie; screenings: Screening[] };
 
 const FORMAT_ORDER = ["2D", "3D", "IMAX"];
+const AGE_RATINGS = [0, 6, 12, 16, 18];
+const FILTER_KEYS = ["q", "format", "genre", "age"] as const;
+
+function sortFormats(formats: Iterable<string>): string[] {
+  return Array.from(new Set(formats)).sort((a, b) => {
+    const ai = FORMAT_ORDER.indexOf(a);
+    const bi = FORMAT_ORDER.indexOf(b);
+    if (ai !== -1 && bi !== -1) return ai - bi;
+    if (ai !== -1) return -1;
+    if (bi !== -1) return 1;
+    return a.localeCompare(b);
+  });
+}
 
 function groupByMovieForDay(screenings: ScreeningDetail[], dayIso: string): DayMovieRow[] {
   const byMovie = new Map<number, DayMovieRow>();
@@ -46,7 +60,21 @@ export function MoviesPage() {
   const days = useMemo(() => nextDays(7, locale, todayLabel), [locale, todayLabel]);
   const isPhone = useMediaQuery(PHONE_QUERY);
   const [params, setParams] = useSearchParams();
-  const [formatFilter, setFormatFilter] = useState<string>("ALL");
+  const query = params.get("q") ?? "";
+  const formatParam = params.get("format") ?? "";
+  const genreParam = params.get("genre") ?? "";
+  const ageParam = params.get("age") ?? "";
+  // The search box keeps its own text so fast typing never loses letters while the URL
+  // catches up. `pushedQuery` is the last value we wrote to the URL ourselves.
+  const [searchText, setSearchText] = useState(query);
+  const pushedQuery = useRef(query);
+  useEffect(() => {
+    // The URL changed from outside (back button, a shared link): show its value.
+    if (query !== pushedQuery.current) {
+      pushedQuery.current = query;
+      setSearchText(query);
+    }
+  }, [query]);
 
   const week = useApi(
     async () => {
@@ -78,33 +106,45 @@ export function MoviesPage() {
     [week, day.iso],
   );
 
-  const availableFormats = useMemo(() => {
-    const found = new Set<string>();
-    for (const row of dayRows) {
-      for (const s of row.screenings) found.add(s.hall.hall_type);
-    }
-    return Array.from(found).sort((a, b) => {
-      const ai = FORMAT_ORDER.indexOf(a);
-      const bi = FORMAT_ORDER.indexOf(b);
-      if (ai !== -1 && bi !== -1) return ai - bi;
-      if (ai !== -1) return -1;
-      if (bi !== -1) return 1;
-      return a.localeCompare(b);
-    });
-  }, [dayRows]);
+  const formats = useMemo(
+    () =>
+      sortFormats([
+        ...FORMAT_ORDER,
+        ...(week.state === "ready" ? week.data.map((s) => s.hall.hall_type) : []),
+      ]),
+    [week],
+  );
 
-  const activeFormat =
-    formatFilter === "ALL" || availableFormats.includes(formatFilter) ? formatFilter : "ALL";
+  const genres = useMemo(() => {
+    if (week.state !== "ready") return [];
+    const found = new Set<string>();
+    for (const s of week.data) for (const g of s.movie.genres) found.add(g);
+    return Array.from(found).sort((a, b) => a.localeCompare(b));
+  }, [week]);
+
+  const activeFormat = formats.includes(formatParam) ? formatParam : "";
+  const activeGenre = genreParam;
+  const activeAge = AGE_RATINGS.includes(Number(ageParam)) && ageParam !== "" ? Number(ageParam) : null;
+  const needle = query.trim().toLocaleLowerCase();
+  const hasFilters = needle !== "" || activeFormat !== "" || activeGenre !== "" || activeAge !== null;
 
   const rows = useMemo(() => {
-    if (activeFormat === "ALL") return dayRows;
+    if (!hasFilters) return dayRows;
     return dayRows
+      .filter(({ movie }) => {
+        if (needle && !movie.title.toLocaleLowerCase().includes(needle)) return false;
+        if (activeGenre && !movie.genres.includes(activeGenre)) return false;
+        if (activeAge !== null && movie.min_age !== activeAge) return false;
+        return true;
+      })
       .map((row) => ({
         movie: row.movie,
-        screenings: row.screenings.filter((s) => s.hall.hall_type === activeFormat),
+        screenings: activeFormat
+          ? row.screenings.filter((s) => s.hall.hall_type === activeFormat)
+          : row.screenings,
       }))
       .filter((row) => row.screenings.length > 0);
-  }, [dayRows, activeFormat]);
+  }, [dayRows, hasFilters, needle, activeGenre, activeAge, activeFormat]);
 
   const nextAvailableDay = useMemo(() => {
     if (week.state !== "ready") return null;
@@ -112,9 +152,41 @@ export function MoviesPage() {
     return days.find((d) => d.iso !== day.iso && withScreenings.has(d.iso)) ?? null;
   }, [week, days, day.iso]);
 
+  const setFilter = (key: (typeof FILTER_KEYS)[number], value: string, replace = false) => {
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace },
+    );
+  };
+
+  const onSearch = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchText(value);
+    pushedQuery.current = value.trim();
+    setFilter("q", value.trim(), true);
+  };
+
+  const resetFilters = () => {
+    setSearchText("");
+    pushedQuery.current = "";
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      for (const key of FILTER_KEYS) next.delete(key);
+      return next;
+    });
+  };
+
   const selectDay = (iso: string) => {
-    setFormatFilter("ALL");
-    setParams({ day: iso });
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("day", iso);
+      return next;
+    });
   };
 
   return (
@@ -152,28 +224,70 @@ export function MoviesPage() {
         <div className="program-title-block">
           <h1>{day.isToday ? t("program.todayAtAlatau") : `${day.weekday}, ${day.date}`}</h1>
         </div>
-        {week.state === "ready" && availableFormats.length > 1 && (
-          <div className="format-filters" role="group" aria-label={t("program.filterFormat")}>
+      </div>
+
+      <div className="catalog-filters" role="search" aria-label={t("filters.label")}>
+        <label className="catalog-search">
+          <span className="sr-only">{t("filters.search")}</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <input
+            type="search"
+            value={searchText}
+            onChange={onSearch}
+            placeholder={t("filters.searchPlaceholder")}
+            autoComplete="off"
+            enterKeyHint="search"
+          />
+        </label>
+
+        <div className="format-filters" role="group" aria-label={t("program.filterFormat")}>
+          {["", ...formats].map((fmt) => (
             <button
+              key={fmt || "all"}
               type="button"
-              aria-pressed={activeFormat === "ALL"}
-              className={`filter-pill ${activeFormat === "ALL" ? "filter-pill-active" : ""}`}
-              onClick={() => setFormatFilter("ALL")}
+              aria-pressed={activeFormat === fmt}
+              className={`filter-pill ${activeFormat === fmt ? "filter-pill-active" : ""}`}
+              onClick={() => setFilter("format", fmt)}
             >
-              {t("program.allFormats")}
+              {fmt || t("program.allFormats")}
             </button>
-            {availableFormats.map((fmt) => (
-              <button
-                key={fmt}
-                type="button"
-                aria-pressed={activeFormat === fmt}
-                className={`filter-pill ${activeFormat === fmt ? "filter-pill-active" : ""}`}
-                onClick={() => setFormatFilter(fmt)}
-              >
-                {fmt}
-              </button>
+          ))}
+        </div>
+
+        <label className="catalog-select">
+          <span className="sr-only">{t("filters.genre")}</span>
+          <select value={activeGenre} onChange={(e) => setFilter("genre", e.target.value)}>
+            <option value="">{t("filters.allGenres")}</option>
+            {genres.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
             ))}
-          </div>
+          </select>
+        </label>
+
+        <label className="catalog-select">
+          <span className="sr-only">{t("filters.age")}</span>
+          <select
+            value={activeAge === null ? "" : String(activeAge)}
+            onChange={(e) => setFilter("age", e.target.value)}
+          >
+            <option value="">{t("filters.allAges")}</option>
+            {AGE_RATINGS.map((a) => (
+              <option key={a} value={a}>
+                {a}+
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {hasFilters && (
+          <Button variant="ghost" size="sm" onClick={resetFilters}>
+            {t("filters.reset")}
+          </Button>
         )}
       </div>
 
@@ -191,18 +305,12 @@ export function MoviesPage() {
       {week.state === "ready" && rows.length === 0 && (
         <FadeIn direction="up">
           <EmptyState
-            title={
-              activeFormat !== "ALL"
-                ? t("program.noFormatTitle", { format: activeFormat })
-                : t("program.noScreeningsTitle")
-            }
-            description={
-              activeFormat !== "ALL" ? t("program.noFormatDesc") : t("program.noScreeningsDesc")
-            }
+            title={hasFilters ? t("filters.noMatchTitle") : t("program.noScreeningsTitle")}
+            description={hasFilters ? t("filters.noMatchDesc") : t("program.noScreeningsDesc")}
             action={
-              activeFormat !== "ALL" ? (
-                <Button variant="solid" size="sm" onClick={() => setFormatFilter("ALL")}>
-                  {t("program.showAllFormats")}
+              hasFilters ? (
+                <Button variant="solid" size="sm" onClick={resetFilters}>
+                  {t("filters.reset")}
                 </Button>
               ) : nextAvailableDay ? (
                 <Button variant="solid" size="sm" onClick={() => selectDay(nextAvailableDay.iso)}>
