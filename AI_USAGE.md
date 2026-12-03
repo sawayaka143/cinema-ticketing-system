@@ -30,12 +30,16 @@ Each team member is responsible for keeping their own section accurate and hones
   - **3D hall ([#134](https://github.com/sawayaka143/cinema-ticketing-system/pull/134)):** Opening the 3D view from the best free seat, a clickable hall plan (mini-map) and a ticket type per seat.
   - **Bank card form ([#140](https://github.com/sawayaka143/cinema-ticketing-system/pull/140)):** `lib/card.ts` (card brand, Luhn check, number and expiry formatting, validation) and the `CardPayment` component with a live card preview, for the simulated payment.
   - **Family and group deals ([#142](https://github.com/sawayaka143/cinema-ticketing-system/pull/142)):** The −10% rule in `pricing.py`, `bundle` / `bundle_saving` in the booking API, `tests/test_bundles.py`, the seat-picker hint (`BundleHint`) and the deal line on the booking page.
+  - **Catalog filters ([#174](https://github.com/sawayaka143/cinema-ticketing-system/pull/174), closes #158):** Title search, hall format, genre and age-rating filters on the program page, kept in the URL (shareable, back/forward), with a reset button, an empty state and EN/KZ/RU labels.
+  - **Localization, UI and console 401 fixes ([#175](https://github.com/sawayaka143/cinema-ticketing-system/pull/175), closes #159):** Hall names and genres translated into RU/KZ (`lib/labels.ts`), movie-page day pills matched to the theme in light and dark mode, and the cause of the console 401 found (two pages called the API before the login session was known); fixed with an `enabled` option in `useApi`.
   - **Local testing setup:** Local Supabase + FastAPI + Vite in a GitHub Codespace, and drafting issues and PR descriptions in the repo templates.
 - **What I checked or changed:**
   - Read every diff before it went into a PR and asked for changes when the behaviour was not what I wanted (the card form shows only for "Bank card"; family and group deals do not stack; staff tickets keep their own price; no database migration).
   - Tested each feature by hand in the local Codespace build: picked seats in 3D, held them, paid with the simulated card, and checked the deal math (2 adult + 2 child at 2 500 ₸ → 7 650 ₸, saving 850 ₸).
   - Ran `ruff check`, `ruff format --check` and `pytest` (backend), `oxlint`, `tsc -b` and `vite build` (frontend), regenerated `openapi.json` and `schema.d.ts`, and merged only with green CI.
-  - Fixed AI mistakes: lines over the 100-character limit, and a stacked PR that had to target #134's branch so it did not include the card form.
+  - Tested the filters by hand (typing, Back button, reload, Reset, KZ/RU, dark mode) and caught an AI bug: fast typing in the search box lost letters because the URL updated later than the input; fixed before the PR.
+  - Reproduced the 401 in the browser's Network tab before the fix (two 401s per page) and confirmed no 401 after it.
+  - Fixed AI mistakes: lines over the 100-character limit, and stacked PRs that had to target the previous PR's branch (#134 for #142, #174 for #175) so they did not mix changes.
   - Card data stays in the browser (only the method is sent to the API); I never gave real passwords or card numbers to the AI.
 
 ---
