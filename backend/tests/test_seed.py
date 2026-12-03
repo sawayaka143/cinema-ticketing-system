@@ -84,13 +84,43 @@ def _hall_seats(db: Session, name: str) -> list[Seat]:
 
 
 @pytest.mark.parametrize("plan", seed_module.HALLS, ids=lambda p: p.name)
-def test_every_hall_is_imax_three_eight_three_in_nine_rows(plan):
-    assert (plan.hall_type, plan.rows, plan.seats_per_row, plan.aisles_after) == (
-        "IMAX",
-        9,
-        14,
-        (3, 11),
+def test_every_hall_has_three_eight_three_in_nine_rows(plan):
+    assert (plan.rows, plan.seats_per_row, plan.aisles_after) == (9, 14, (3, 11))
+
+
+def test_halls_are_2d_3d_and_imax():
+    assert [(p.name, p.hall_type) for p in seed_module.HALLS] == [
+        ("Hall 1", "2D"),
+        ("Hall 2", "3D"),
+        ("Hall 3", "IMAX"),
+    ]
+
+
+def test_sync_hall_types_fixes_old_imax_halls_and_keeps_their_seats(db: Session):
+    seed_module.seed(db)
+    db.execute(text("UPDATE hall SET hall_type = 'IMAX' WHERE name IN ('Hall 1', 'Hall 2')"))
+    seats_before = len(_hall_seats(db, "Hall 1"))
+
+    changed = seed_module.sync_hall_types(db)
+
+    assert changed == ["Hall 1: IMAX -> 2D", "Hall 2: IMAX -> 3D"]
+    types = dict(
+        db.execute(select(Hall.name, Hall.hall_type).where(Hall.name.like("Hall %"))).all()
     )
+    assert (types["Hall 1"], types["Hall 2"], types["Hall 3"]) == ("2D", "3D", "IMAX")
+    assert len(_hall_seats(db, "Hall 1")) == seats_before
+    assert seed_module.sync_hall_types(db) == []  # nothing left to change
+
+
+def test_hall_types_flag_only_changes_formats(monkeypatch: pytest.MonkeyPatch, capsys):
+    calls = []
+    monkeypatch.setattr(seed_module, "sync_hall_types", lambda db: calls.append("sync") or [])
+    monkeypatch.setattr(seed_module, "seed", lambda db: calls.append("seed") or {})
+
+    seed_module.main(["--hall-types"])
+
+    assert calls == ["sync"]
+    assert "already has its format" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("name", ["Hall 2", "Hall 3"])
@@ -100,7 +130,8 @@ def test_relayout_rebuilds_an_unsold_hall(db: Session, name: str):
 
     assert seed_module.relayout(db, name) == 9 * 14
 
-    assert db.scalar(select(Hall.hall_type).where(Hall.name == name)) == "IMAX"
+    plan = next(p for p in seed_module.HALLS if p.name == name)
+    assert db.scalar(select(Hall.hall_type).where(Hall.name == name)) == plan.hall_type
     seats = _hall_seats(db, name)
     assert len(seats) == 126
     assert {s.row_label for s in seats} == set("ABCDEFGHI")

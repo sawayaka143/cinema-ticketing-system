@@ -636,7 +636,8 @@ button {
 
 .day-tab {
   position: relative;
-  flex: 1 0 auto;
+  flex: 1 1 0; /* equal widths, so the seven days line up evenly under the header (#155) */
+  min-width: max-content;
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
@@ -672,6 +673,12 @@ button {
 .day-tab-active {
   color: var(--accent);
   border-bottom-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.day-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .day-tab-active .day-tab-label,
@@ -1096,10 +1103,21 @@ button {
   font-weight: 600;
 }
 
+/* Showtimes fill the card's width: as many equal columns as fit, so no empty strip is left
+   on the right (#155). */
 .times {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
   gap: var(--s2);
+}
+
+.times .showtime-chip {
+  display: block;
+  width: 100%;
+}
+
+.times .chip-content {
+  min-width: 0;
 }
 
 /* Panels, forms, states */
