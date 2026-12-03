@@ -1,6 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { api } from "../../api/client";
-import { type AdminScreening, almatyIso, almatyToday, price, span } from "../../lib/format";
+import { type AdminScreening, almatyIso, almatyToday, calendarDay, price, span } from "../../lib/format";
+import { useI18n } from "../../lib/i18n";
+import { hallLabel } from "../../lib/labels";
 import { messageOf, must, useApi } from "../../lib/useApi";
 import { Button, ErrorState, Skeleton } from "../ui";
 
@@ -10,10 +12,9 @@ function shift(iso: string, days: number) {
   return d.toISOString().slice(0, 10);
 }
 
-const dayTitle = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-
 /** Showtimes of one day: add one (movie, hall, time, price) or delete one that has no tickets. */
 export function AdminShowtimes() {
+  const { t, locale } = useI18n();
   const [day, setDay] = useState(almatyToday());
   const [adding, setAdding] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -25,7 +26,8 @@ export function AdminShowtimes() {
   );
 
   async function remove(s: AdminScreening) {
-    if (!window.confirm(`Delete the ${span(s)} showing of “${s.movie_title}” in ${s.hall.name}?`)) return;
+    const hall = hallLabel(s.hall.name, t);
+    if (!window.confirm(t("admin.confirmDeleteShowtime", { time: span(s), title: s.movie_title, hall }))) return;
     setBusyId(s.screening_id);
     setNotice(null);
     try {
@@ -34,7 +36,7 @@ export function AdminShowtimes() {
         .then((res) => {
           if (!res.response.ok) must(res as { data?: unknown; error?: unknown; response: Response });
         });
-      setNotice({ tone: "ok", text: `Showtime ${span(s)} deleted.` });
+      setNotice({ tone: "ok", text: t("admin.showtimeDeleted", { time: span(s) }) });
       list.reload();
     } catch (err) {
       setNotice({ tone: "error", text: messageOf(err) });
@@ -47,17 +49,17 @@ export function AdminShowtimes() {
     <div className="admin-body">
       <div className="admin-toolbar">
         <div className="admin-day">
-          <button type="button" aria-label="Previous day" onClick={() => setDay(shift(day, -1))}>
+          <button type="button" aria-label={t("admin.prevDay")} onClick={() => setDay(shift(day, -1))}>
             ←
           </button>
           <input type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
-          <button type="button" aria-label="Next day" onClick={() => setDay(shift(day, 1))}>
+          <button type="button" aria-label={t("admin.nextDay")} onClick={() => setDay(shift(day, 1))}>
             →
           </button>
-          <span className="admin-muted">{dayTitle.format(new Date(`${day}T00:00:00Z`))}</span>
+          <span className="admin-muted">{calendarDay(day, locale, "long")}</span>
         </div>
         <Button variant={adding ? "ghost" : "solid"} size="sm" onClick={() => setAdding(!adding)}>
-          {adding ? "Cancel" : "+ Add showtime"}
+          {adding ? t("admin.cancel") : t("admin.addShowtime")}
         </Button>
       </div>
 
@@ -66,7 +68,10 @@ export function AdminShowtimes() {
           day={day}
           onSaved={(s) => {
             setAdding(false);
-            setNotice({ tone: "ok", text: `“${s.movie_title}” added at ${span(s)} in ${s.hall.name}.` });
+            setNotice({
+              tone: "ok",
+              text: t("admin.showtimeAdded", { title: s.movie_title, time: span(s), hall: hallLabel(s.hall.name, t) }),
+            });
             list.reload();
           }}
         />
@@ -80,25 +85,25 @@ export function AdminShowtimes() {
 
       {list.state === "error" ? (
         <ErrorState
-          title="Couldn't load showtimes"
-          message="The showtimes for this day didn't load. Try again."
+          title={t("admin.showtimesErrorTitle")}
+          message={t("admin.showtimesErrorMsg")}
           details={list.message}
           onRetry={list.reload}
         />
       ) : list.state === "loading" ? (
         <Skeleton width="100%" height="12rem" radius={6} aria-busy="true" />
       ) : list.data.length === 0 ? (
-        <p className="admin-muted">No showtimes on this day.</p>
+        <p className="admin-muted">{t("admin.noShowtimes")}</p>
       ) : (
         <table className="admin-table">
           <thead>
             <tr>
-              <th>Time</th>
-              <th>Movie</th>
-              <th>Hall</th>
-              <th className="num">Price</th>
-              <th className="num">Tickets</th>
-              <th aria-label="Actions" />
+              <th>{t("admin.colTime")}</th>
+              <th>{t("admin.colMovie")}</th>
+              <th>{t("admin.colHall")}</th>
+              <th className="num">{t("admin.colPrice")}</th>
+              <th className="num">{t("admin.colTickets")}</th>
+              <th aria-label={t("admin.actions")} />
             </tr>
           </thead>
           <tbody>
@@ -107,7 +112,7 @@ export function AdminShowtimes() {
                 <td className="nowrap">{span(s)}</td>
                 <td>{s.movie_title}</td>
                 <td>
-                  {s.hall.name} <small>{s.hall.hall_type}</small>
+                  {hallLabel(s.hall.name, t)} <small>{s.hall.hall_type}</small>
                 </td>
                 <td className="num">{price(s.base_price)}</td>
                 <td className="num">{s.tickets}</td>
@@ -118,9 +123,9 @@ export function AdminShowtimes() {
                     onClick={() => remove(s)}
                     loading={busyId === s.screening_id}
                     disabled={s.tickets > 0}
-                    title={s.tickets > 0 ? "Tickets are sold, so it can't be deleted" : undefined}
+                    title={s.tickets > 0 ? t("admin.cantDeleteSold") : undefined}
                   >
-                    Delete
+                    {t("admin.delete")}
                   </Button>
                 </td>
               </tr>
@@ -133,6 +138,7 @@ export function AdminShowtimes() {
 }
 
 function ShowtimeForm({ day, onSaved }: { day: string; onSaved: (s: AdminScreening) => void }) {
+  const { t } = useI18n();
   const movies = useApi(() => api.GET("/api/admin/movies").then(must), "admin-movies");
   const halls = useApi(() => api.GET("/api/admin/halls").then(must), "admin-halls");
   const [busy, setBusy] = useState(false);
@@ -150,7 +156,7 @@ function ShowtimeForm({ day, onSaved }: { day: string; onSaved: (s: AdminScreeni
     const f = new FormData(event.currentTarget);
     const value = (name: string) => String(f.get(name) ?? "");
     if (existing && !existing.is_active) {
-      setError(`“${existing.title}” is archived. Restore it in Movies first.`);
+      setError(t("admin.archivedError", { title: existing.title }));
       return;
     }
     setBusy(true);
@@ -190,7 +196,7 @@ function ShowtimeForm({ day, onSaved }: { day: string; onSaved: (s: AdminScreeni
 
   if (movies.state !== "ready" || halls.state !== "ready") {
     return movies.state === "error" || halls.state === "error" ? (
-      <p className="admin-error">Couldn&apos;t load movies or halls.</p>
+      <p className="admin-error">{t("admin.formLoadError")}</p>
     ) : (
       <Skeleton width="100%" height="6rem" radius={6} aria-busy="true" />
     );
@@ -199,14 +205,14 @@ function ShowtimeForm({ day, onSaved }: { day: string; onSaved: (s: AdminScreeni
   return (
     <form className="admin-form" onSubmit={submit}>
       <label className="wide">
-        Movie title
+        {t("admin.movieTitle")}
         <input
           name="title"
           required
           maxLength={150}
           list="admin-movie-titles"
           autoComplete="off"
-          placeholder="Type a title"
+          placeholder={t("admin.typeTitle")}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -220,21 +226,21 @@ function ShowtimeForm({ day, onSaved }: { day: string; onSaved: (s: AdminScreeni
         <small className="admin-hint">
           {existing
             ? existing.is_active
-              ? `Existing movie · ${existing.duration_min} min · ${existing.min_age}+`
-              : "This movie is archived. Restore it in Movies first."
+              ? t("admin.hintExisting", { length: existing.duration_min, age: existing.min_age })
+              : t("admin.hintArchived")
             : isNew
-              ? "New movie: it will be added to Movies with the length and age below."
-              : "Start typing; existing movies are suggested."}
+              ? t("admin.hintNew")
+              : t("admin.hintStart")}
         </small>
       </label>
       {isNew && (
         <>
           <label>
-            Length, min
+            {t("admin.lengthMin")}
             <input name="duration_min" type="number" required min={40} max={300} defaultValue={110} />
           </label>
           <label>
-            Age
+            {t("admin.colAge")}
             <select name="min_age" defaultValue="12">
               {[0, 6, 12, 16, 18].map((a) => (
                 <option key={a} value={a}>
@@ -246,36 +252,36 @@ function ShowtimeForm({ day, onSaved }: { day: string; onSaved: (s: AdminScreeni
         </>
       )}
       <label>
-        Hall
+        {t("admin.colHall")}
         <select name="hall_id" required>
           {halls.data.map((h) => (
             <option key={h.hall_id} value={h.hall_id}>
-              {h.name} · {h.hall_type}
+              {hallLabel(h.name, t)} · {h.hall_type}
             </option>
           ))}
         </select>
       </label>
       <label>
-        Date
+        {t("admin.date")}
         <input name="date" type="date" required defaultValue={day} />
       </label>
       <label>
-        Start (Almaty)
+        {t("admin.startAlmaty")}
         <input name="time" type="time" required defaultValue="19:00" />
       </label>
       <label>
-        Price, ₸
+        {t("admin.priceTenge")}
         <input name="base_price" type="number" required min={10} step={10} defaultValue={2500} />
       </label>
       <div className="full admin-form-end">
-        <small className="admin-muted">The end time is the movie length plus 15 minutes for cleaning.</small>
+        <small className="admin-muted">{t("admin.endHint")}</small>
         {error && (
           <p className="admin-error" role="alert">
             {error}
           </p>
         )}
         <Button type="submit" variant="solid" size="sm" loading={busy}>
-          Save showtime
+          {t("admin.saveShowtime")}
         </Button>
       </div>
     </form>

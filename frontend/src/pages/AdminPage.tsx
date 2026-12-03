@@ -5,18 +5,20 @@ import { AdminMovies } from "../components/admin/AdminMovies";
 import { AdminShowtimes } from "../components/admin/AdminShowtimes";
 import { Button, EmptyState, Skeleton } from "../components/ui";
 import { useAuth } from "../lib/auth-context";
+import { type TranslationKey, useI18n } from "../lib/i18n";
 
 type Tab = "dashboard" | "movies" | "showtimes";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "movies", label: "Movies" },
-  { id: "showtimes", label: "Showtimes" },
+const TABS: { id: Tab; label: TranslationKey }[] = [
+  { id: "dashboard", label: "admin.tabDashboard" },
+  { id: "movies", label: "admin.tabMovies" },
+  { id: "showtimes", label: "admin.tabShowtimes" },
 ];
 
 /** Admin panel: sales dashboard with Excel export, movies, and showtimes. Managers and admins. */
 export function AdminPage() {
   const { session, ready, me, meReady } = useAuth();
+  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("dashboard");
 
   if (!ready || (session && !meReady)) {
@@ -31,10 +33,10 @@ export function AdminPage() {
   if (!session) {
     return (
       <EmptyState
-        title="Log in to open the admin panel"
+        title={t("admin.loginTitle")}
         action={
           <Button as={Link} to="/login" variant="solid">
-            Log in
+            {t("nav.login")}
           </Button>
         }
       />
@@ -45,11 +47,11 @@ export function AdminPage() {
   if (role !== "admin" && role !== "manager") {
     return (
       <EmptyState
-        title="No access"
-        description="The admin panel is for managers and admins."
+        title={t("admin.noAccessTitle")}
+        description={t("admin.noAccessDesc")}
         action={
           <Button as={Link} to="/" variant="ghost">
-            Back to what&apos;s on
+            {t("admin.backToProgram")}
           </Button>
         }
       />
@@ -59,17 +61,17 @@ export function AdminPage() {
   return (
     <section className="admin">
       <header className="admin-head">
-        <h1>Admin</h1>
-        <nav className="admin-tabs" aria-label="Admin sections">
-          {TABS.map((t) => (
+        <h1>{t("admin.title")}</h1>
+        <nav className="admin-tabs" aria-label={t("admin.sections")}>
+          {TABS.map((item) => (
             <button
-              key={t.id}
+              key={item.id}
               type="button"
-              className={tab === t.id ? "on" : ""}
-              aria-current={tab === t.id ? "page" : undefined}
-              onClick={() => setTab(t.id)}
+              className={tab === item.id ? "on" : ""}
+              aria-current={tab === item.id ? "page" : undefined}
+              onClick={() => setTab(item.id)}
             >
-              {t.label}
+              {t(item.label)}
             </button>
           ))}
         </nav>

@@ -1,21 +1,33 @@
 import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
 import { api } from "../../api/client";
 import { type AdminMovie, runtime } from "../../lib/format";
+import { useI18n } from "../../lib/i18n";
+import { genreLabel } from "../../lib/labels";
 import { uploadPoster } from "../../lib/posterUpload";
-import { messageOf, must, useApi } from "../../lib/useApi";
+import { messageOf, must, statusOf, useApi } from "../../lib/useApi";
 import { Button, ErrorState, Skeleton } from "../ui";
 
 const AGES = [0, 6, 12, 16, 18] as const;
 
+/** A poster upload error in the reader's language (the checks the browser or the server made). */
+function posterError(err: unknown, t: ReturnType<typeof useI18n>["t"]) {
+  const status = statusOf(err);
+  if (status === 415) return t("admin.posterType");
+  if (status === 413) return t("admin.posterSize");
+  if (status === 503) return t("admin.posterNotSetUp");
+  return messageOf(err);
+}
+
 /** Movies: add one, delete one (a movie with showtimes is archived instead), restore archived. */
 export function AdminMovies() {
+  const { t } = useI18n();
   const movies = useApi(() => api.GET("/api/admin/movies").then(must), "admin-movies");
   const [adding, setAdding] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
   async function remove(m: AdminMovie) {
-    if (!window.confirm(`Delete “${m.title}”?\n\nIf it has showtimes it is archived instead, so the history stays.`)) {
+    if (!window.confirm(t("admin.confirmDeleteMovie", { title: m.title }))) {
       return;
     }
     setBusyId(m.movie_id);
@@ -26,7 +38,7 @@ export function AdminMovies() {
         .then(must);
       setNotice({
         tone: "ok",
-        text: res.result === "deleted" ? `“${m.title}” deleted.` : `“${m.title}” has showtimes, so it was archived.`,
+        text: t(res.result === "deleted" ? "admin.movieDeleted" : "admin.movieArchived", { title: m.title }),
       });
       movies.reload();
     } catch (err) {
@@ -47,10 +59,10 @@ export function AdminMovies() {
           body: { poster_url: url },
         })
         .then(must);
-      setNotice({ tone: "ok", text: `New poster for “${m.title}” saved.` });
+      setNotice({ tone: "ok", text: t("admin.posterSaved", { title: m.title }) });
       movies.reload();
     } catch (err) {
-      setNotice({ tone: "error", text: messageOf(err) });
+      setNotice({ tone: "error", text: posterError(err, t) });
     } finally {
       setBusyId(null);
     }
@@ -66,7 +78,7 @@ export function AdminMovies() {
           body: { is_active: true },
         })
         .then(must);
-      setNotice({ tone: "ok", text: `“${m.title}” is back on sale.` });
+      setNotice({ tone: "ok", text: t("admin.movieRestored", { title: m.title }) });
       movies.reload();
     } catch (err) {
       setNotice({ tone: "error", text: messageOf(err) });
@@ -79,7 +91,7 @@ export function AdminMovies() {
     <div className="admin-body">
       <div className="admin-toolbar">
         <Button variant={adding ? "ghost" : "solid"} size="sm" onClick={() => setAdding(!adding)}>
-          {adding ? "Cancel" : "+ Add movie"}
+          {adding ? t("admin.cancel") : t("admin.addMovie")}
         </Button>
       </div>
 
@@ -87,7 +99,7 @@ export function AdminMovies() {
         <MovieForm
           onSaved={(title) => {
             setAdding(false);
-            setNotice({ tone: "ok", text: `“${title}” added.` });
+            setNotice({ tone: "ok", text: t("admin.movieAdded", { title }) });
             movies.reload();
           }}
         />
@@ -101,8 +113,8 @@ export function AdminMovies() {
 
       {movies.state === "error" ? (
         <ErrorState
-          title="Couldn't load movies"
-          message="The movie list didn't load. Try again."
+          title={t("admin.moviesErrorTitle")}
+          message={t("admin.moviesErrorMsg")}
           details={movies.message}
           onRetry={movies.reload}
         />
@@ -112,13 +124,13 @@ export function AdminMovies() {
         <table className="admin-table">
           <thead>
             <tr>
-              <th>Poster</th>
-              <th>Title</th>
-              <th>Genres</th>
-              <th className="num">Length</th>
-              <th className="num">Age</th>
-              <th>Status</th>
-              <th aria-label="Actions" />
+              <th>{t("admin.colPoster")}</th>
+              <th>{t("admin.colTitle")}</th>
+              <th>{t("admin.colGenres")}</th>
+              <th className="num">{t("admin.colLength")}</th>
+              <th className="num">{t("admin.colAge")}</th>
+              <th>{t("admin.colStatus")}</th>
+              <th aria-label={t("admin.actions")} />
             </tr>
           </thead>
           <tbody>
@@ -127,7 +139,7 @@ export function AdminMovies() {
                 <td>
                   <PosterPicker
                     url={m.poster_url}
-                    label={`Change the poster of ${m.title}`}
+                    label={t("admin.changePoster", { title: m.title })}
                     busy={busyId === m.movie_id}
                     onPick={(file) => changePoster(m, file)}
                   />
@@ -136,18 +148,18 @@ export function AdminMovies() {
                   {m.title}
                   {m.release_year && <small> · {m.release_year}</small>}
                 </td>
-                <td>{m.genres.join(", ") || "—"}</td>
-                <td className="num">{runtime(m.duration_min)}</td>
+                <td>{m.genres.map((g) => genreLabel(g, t)).join(", ") || "—"}</td>
+                <td className="num">{runtime(m.duration_min, t("movie.hoursShort"), t("movie.minShort"))}</td>
                 <td className="num">{m.min_age}+</td>
-                <td>{m.is_active ? "On sale" : "Archived"}</td>
+                <td>{m.is_active ? t("admin.onSale") : t("admin.archived")}</td>
                 <td className="actions">
                   {m.is_active ? (
                     <Button variant="ghost" size="sm" onClick={() => remove(m)} loading={busyId === m.movie_id}>
-                      Delete
+                      {t("admin.delete")}
                     </Button>
                   ) : (
                     <Button variant="ghost" size="sm" onClick={() => restore(m)} loading={busyId === m.movie_id}>
-                      Restore
+                      {t("admin.restore")}
                     </Button>
                   )}
                 </td>
@@ -161,6 +173,7 @@ export function AdminMovies() {
 }
 
 function MovieForm({ onSaved }: { onSaved: (title: string) => void }) {
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [poster, setPoster] = useState("");
@@ -172,7 +185,7 @@ function MovieForm({ onSaved }: { onSaved: (title: string) => void }) {
     try {
       setPoster(await uploadPoster(file));
     } catch (err) {
-      setError(messageOf(err));
+      setError(posterError(err, t));
     } finally {
       setUploading(false);
     }
@@ -212,15 +225,15 @@ function MovieForm({ onSaved }: { onSaved: (title: string) => void }) {
   return (
     <form className="admin-form" onSubmit={submit}>
       <label className="wide">
-        Title
+        {t("admin.colTitle")}
         <input name="title" required maxLength={150} autoFocus />
       </label>
       <label>
-        Length, min
+        {t("admin.lengthMin")}
         <input name="duration_min" type="number" required min={40} max={300} defaultValue={110} />
       </label>
       <label>
-        Age
+        {t("admin.colAge")}
         <select name="min_age" defaultValue="12">
           {AGES.map((a) => (
             <option key={a} value={a}>
@@ -230,20 +243,20 @@ function MovieForm({ onSaved }: { onSaved: (title: string) => void }) {
         </select>
       </label>
       <label>
-        Year
+        {t("admin.year")}
         <input name="release_year" type="number" min={1900} max={2100} placeholder="2026" />
       </label>
       <label className="wide">
         <span>
-          Genres <small>comma separated</small>
+          {t("admin.colGenres")} <small>{t("admin.genresHint")}</small>
         </span>
         <input name="genres" placeholder="Drama, Comedy" />
       </label>
       <div className="wide admin-poster-field">
-        <PosterPicker url={poster || null} label="Upload a poster" busy={uploading} onPick={pickPoster} />
+        <PosterPicker url={poster || null} label={t("admin.uploadPoster")} busy={uploading} onPick={pickPoster} />
         <label>
           <span>
-            Poster <small>upload an image, or paste a link</small>
+            {t("admin.colPoster")} <small>{t("admin.posterHint")}</small>
           </span>
           <input
             name="poster_url"
@@ -256,7 +269,7 @@ function MovieForm({ onSaved }: { onSaved: (title: string) => void }) {
       </div>
       <label className="full">
         <span>
-          Description <small>optional</small>
+          {t("admin.description")} <small>{t("admin.optional")}</small>
         </span>
         <textarea name="description" rows={3} />
       </label>
@@ -267,7 +280,7 @@ function MovieForm({ onSaved }: { onSaved: (title: string) => void }) {
           </p>
         )}
         <Button type="submit" variant="solid" size="sm" loading={busy} disabled={uploading}>
-          Save movie
+          {t("admin.saveMovie")}
         </Button>
       </div>
     </form>
@@ -287,6 +300,7 @@ function PosterPicker({
   onPick: (file: File) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const { t } = useI18n();
 
   function picked(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -303,7 +317,7 @@ function PosterPicker({
       disabled={busy}
       onClick={() => input.current?.click()}
     >
-      {url ? <img src={url} alt="" loading="lazy" /> : <span>{busy ? "…" : "+ Image"}</span>}
+      {url ? <img src={url} alt="" loading="lazy" /> : <span>{busy ? "…" : t("admin.addImage")}</span>}
       {busy && url && <span className="admin-poster-busy">…</span>}
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={picked} />
     </button>

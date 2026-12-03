@@ -48,6 +48,46 @@ function formatShortDate(d: Date, locale: string) {
   return new Intl.DateTimeFormat(locale, { timeZone: TZ, day: "numeric", month: "short" }).format(d);
 }
 
+const KK_WEEKDAYS_LONG = ["жексенбі", "дүйсенбі", "сейсенбі", "сәрсенбі", "бейсенбі", "жұма", "сенбі"] as const;
+const KK_MONTHS_LONG = [
+  "қаңтар",
+  "ақпан",
+  "наурыз",
+  "сәуір",
+  "мамыр",
+  "маусым",
+  "шілде",
+  "тамыз",
+  "қыркүйек",
+  "қазан",
+  "қараша",
+  "желтоқсан",
+] as const;
+
+/**
+ * A calendar day (YYYY-MM-DD, no time zone involved) in the reader's language:
+ * short "4 Nov", weekday "Wed 4 Nov", year "4 Nov 2026", long "Thursday 26 November".
+ */
+export function calendarDay(iso: string, locale: string, style: "short" | "weekday" | "year" | "long" = "short") {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (locale.startsWith("kk")) {
+    const day = d.getUTCDate();
+    const month = d.getUTCMonth();
+    if (style === "long") return `${day} ${KK_MONTHS_LONG[month]}, ${KK_WEEKDAYS_LONG[d.getUTCDay()]}`;
+    const short = `${day} ${KK_MONTHS[month]}`;
+    if (style === "weekday") return `${KK_WEEKDAYS[d.getUTCDay()]}, ${short}`;
+    if (style === "year") return `${short} ${d.getUTCFullYear()}`;
+    return short;
+  }
+  const options: Record<typeof style, Intl.DateTimeFormatOptions> = {
+    short: { day: "numeric", month: "short" },
+    weekday: { weekday: "short", day: "numeric", month: "short" },
+    year: { day: "numeric", month: "short", year: "numeric" },
+    long: { weekday: "long", day: "numeric", month: "long" },
+  };
+  return new Intl.DateTimeFormat(locale, { ...options[style], timeZone: "UTC" }).format(d);
+}
+
 /** "Fri 7 Nov, 19:30" in Almaty time. */
 export function when(iso: string, locale = "en-GB") {
   const d = new Date(iso);
