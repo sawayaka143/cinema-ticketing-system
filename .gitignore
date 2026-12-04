@@ -34,3 +34,7 @@ Thumbs.db
 
 # impeccable working files
 .impeccable/
+
+# logs
+debug.log
+*.log

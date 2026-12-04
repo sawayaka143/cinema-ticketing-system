@@ -14,9 +14,9 @@
 | # | Student ID | Full name | GitHub username | Role in the team |
 |---|---|---|---|---|
 | 1 | 24B031763 | Yeskenov Aldiyar | `@sawayaka143` | Team Lead, Repo Owner, Infrastructure & DevOps (Supabase, Vercel, CI/CD, secrets), Database Schema, UI/UX & Frontend Lead (desktop & mobile viewport, UX & performance), Backend Core & optimization |
-| 2 | 24B031998 | Saparkhan Sanzhar | `@Sanzhar872` | Backend Lead & Application Features (booking, hold/expiry, refunds, QR check-in, manager/admin APIs, Demo Kaspi QR, 3D IMAX hall viewer, sales & Excel export) |
+| 2 | 24B031998 | Saparkhan Sanzhar | `@Sanzhar872` | Backend Lead & Application Features (booking, hold/expiry, customer & staff refunds, QR check-in, manager/admin APIs, Demo Kaspi QR, 3D IMAX hall viewer, sales & Excel export, admin RU/KZ i18n) |
 | 3 | 24B032107 | Shakarbekov Zhakhongir | `@Zhakha749` | Frontend & Booking Features (3D hall plan & ticket types per seat, bank card payment form, family/group discounts, catalog filters, localization & UI fixes), database table design (with the team), admin panel frontend & test data (with Sanzhar) |
-| 4 | *[TBD]* | Tileuzhan Aiaulym | `@Ayalammn` | Localization / i18n (language switcher and page translations) |
+| 4 | 24B032056 | Tileuzhan Aiaulym | `@Ayalammn` | Styled 404 Not Found page (`NotFound.tsx`, `#186`) |
 
 ## 2. Project overview
 
@@ -32,7 +32,7 @@
 
 ### Objectives
 
-| 1. Design and migrate a normalized PostgreSQL schema (`docs/schema-decisions.md`) with 14 tables, 3 SQL views, Row-Level Security (RLS), and database-level concurrency constraints (`UNIQUE(screening_id, seat_id)` and `btree_gist` overlap exclusion).<br>2. Implement a FastAPI REST backend with Supabase Auth JWT verification, a two-step **hold → pay** booking flow (10-minute expiry via `pg_cron` + lazy backend check), simulated card and demo Kaspi QR payment, QR ticket generation, and staff audit logging.<br>3. Build a responsive React + TypeScript frontend (desktop and mobile viewports) featuring an interactive 2D hall map, a Three.js 3D IMAX screen-perspective preview, saved cards, and EN/KZ/RU localization.<br>4. Deliver a Manager & Admin panel (`/manager`, `/admin`) for movie/hall/screening CRUD, QR door check-in, refunds, staff role management, sales Excel export, and the 7-day `screening_report`.<br>5. Enforce automated quality gates in GitHub Actions (260 `pytest` cases, `ruff`, `alembic` up/down/up, OpenAPI-to-TypeScript contract sync, `oxlint`, `tsc -b`, and Vite production builds). |
+| 1. Design and migrate a normalized PostgreSQL schema (`docs/schema-decisions.md`) with 14 tables, 3 SQL views, Row-Level Security (RLS), and database-level concurrency constraints (`UNIQUE(screening_id, seat_id)` and `btree_gist` overlap exclusion).<br>2. Implement a FastAPI REST backend with Supabase Auth JWT verification, a two-step **hold → pay** booking flow (10-minute expiry via `pg_cron` + lazy backend check), simulated card and demo Kaspi QR payment, customer self-cancellation with refund, QR ticket generation, and staff audit logging.<br>3. Build a responsive React + TypeScript frontend (desktop and mobile viewports) featuring an interactive 2D hall map, a Three.js 3D IMAX screen-perspective preview, saved cards, catalog filters, and EN/KZ/RU localization.<br>4. Deliver a Manager & Admin panel (`/manager`, `/admin`) for movie/hall/screening CRUD, QR door check-in, refunds, staff role management, sales Excel export, and the 7-day `screening_report` in EN/KZ/RU.<br>5. Enforce automated quality gates in GitHub Actions (266 `pytest` cases, `ruff`, `alembic` up/down/up, OpenAPI-to-TypeScript contract sync, `oxlint`, `tsc -b`, and Vite production builds). |
 |---|
 
 ## 3. Analysis and design
@@ -49,7 +49,7 @@
 
 | Strengths | Weaknesses |
 |---|---|
-| • Database-enforced concurrency (`UNIQUE(screening_id, seat_id)`, `btree_gist` overlap guard, `pg_cron` 10-min hold expiry).<br>• Full-stack type safety (`openapi.json` → `schema.d.ts`) and 260 automated backend tests.<br>• 3D IMAX seat preview, demo Kaspi QR flow, full mobile viewport optimization, and EN/KZ/RU localization. | • Simulated payment providers (card & demo Kaspi QR) instead of a live acquiring gateway.<br>• Storefront relies on date/format filters rather than a full-text keyword search bar.<br>• Uneven contribution distribution; core infrastructure and critical path were carried primarily by the Team Lead and Backend Lead. |
+| • Database-enforced concurrency (`UNIQUE(screening_id, seat_id)`, `btree_gist` overlap guard, `pg_cron` 10-min hold expiry).<br>• Full-stack type safety (`openapi.json` → `schema.d.ts`) and 266 automated backend tests.<br>• 3D IMAX seat preview, demo Kaspi QR flow, customer self-cancel refunds, mobile viewport optimization, and EN/KZ/RU localization. | • Simulated payment providers (card & demo Kaspi QR) instead of a live acquiring gateway.<br>• No automated email/PDF ticket delivery or `e2e/` Playwright browser suite yet.<br>• Uneven contribution distribution; core infrastructure and critical path were carried primarily by the Team Lead and Backend Lead. |
 
 | Opportunities | Threats |
 |---|---|
@@ -63,8 +63,6 @@
 | Link to the file in GitHub | https://github.com/sawayaka143/cinema-ticketing-system/blob/main/docs/diagrams/use-case.png |
 
 ### ER diagram
-
-*(Updated from the Week 9 Task 09 draft `docs/task09-erd.png` to match the implemented 14-table, 3-view schema in `docs/schema-decisions.md` and Alembic migrations.)*
 
 | Field | Value |
 |---|---|
@@ -90,10 +88,10 @@
 
 | Component | Status | What is done | Link to the code in GitHub |
 |---|---|---|---|
-| **5 or more functions** | **Works** | 1. Movie program & details (`MoviesPage`, `MoviePage`)<br>2. 2D hall seat map + 3D IMAX preview (`ScreeningPage`)<br>3. 10-minute seat hold with live countdown (`bookings.py`)<br>4. Simulated Card & Demo Kaspi QR payment (`BookingPage`, `FakeKaspiPage`)<br>5. QR ticket generation & door check-in (`BookingsPage`, `ManagerPage`)<br>6. Saved bank cards & profile settings (`cards.py`, `SettingsPage`)<br>7. Ticket types & family/group bundle discounts (`bookings.py`)<br>8. Staff audit log, sales Excel export & role management (`AdminPage`) | [`backend/app/api/`](https://github.com/sawayaka143/cinema-ticketing-system/tree/main/backend/app/api)<br>[`frontend/src/pages/`](https://github.com/sawayaka143/cinema-ticketing-system/tree/main/frontend/src/pages) |
-| **Multi-language** | **Works** | Full **English (`en`)**, **Kazakh (`kk`)**, and **Russian (`ru`)** localization with locale-aware date/time formatting and persistent language switcher. | [`frontend/src/lib/i18n.tsx`](https://github.com/sawayaka143/cinema-ticketing-system/blob/main/frontend/src/lib/i18n.tsx) |
+| **5 or more functions** | **Works** | 1. Movie program & details (`MoviesPage`, `MoviePage`)<br>2. 2D hall seat map + 3D IMAX preview (`ScreeningPage`)<br>3. 10-minute seat hold with live countdown (`bookings.py`)<br>4. Simulated Card & Demo Kaspi QR payment (`BookingPage`, `FakeKaspiPage`)<br>5. QR ticket generation, door check-in & customer self-cancel refund (`bookings.py`, `BookingPage`, `ManagerPage`)<br>6. Saved bank cards & profile settings (`cards.py`, `SettingsPage`)<br>7. Ticket types & family/group bundle discounts (`bookings.py`)<br>8. Staff audit log, sales Excel export, role management & localized 404 page (`AdminPage`, `NotFound`) | [`backend/app/api/`](https://github.com/sawayaka143/cinema-ticketing-system/tree/main/backend/app/api)<br>[`frontend/src/pages/`](https://github.com/sawayaka143/cinema-ticketing-system/tree/main/frontend/src/pages) |
+| **Multi-language** | **Works** | Full **English (`en`)**, **Kazakh (`kk`)**, and **Russian (`ru`)** localization across the customer storefront, admin panel (`#181`), and 404 page (`#186`), with locale-aware date/time formatting and persistent language switcher. | [`frontend/src/lib/i18n.tsx`](https://github.com/sawayaka143/cinema-ticketing-system/blob/main/frontend/src/lib/i18n.tsx) |
 | **Search** | **Works** | The program page has a filter bar: **title search**, **hall format** (`2D` / `3D` / `IMAX`), **genre** and **age rating**, combined with the **date** tabs and kept in the URL (#174). The manager showtimes panel also supports movie title search (`AdminShowtimes`). | [`frontend/src/pages/MoviesPage.tsx`](https://github.com/sawayaka143/cinema-ticketing-system/blob/main/frontend/src/pages/MoviesPage.tsx) |
-| **Admin panel** | **Works** | Manager & Admin panels (`/manager`, `/admin`) with 7-day occupancy/revenue report (< 30% / > 90% flags), movie/hall/screening CRUD, QR check-in, refunds, sales Excel export, and staff role management. | [`frontend/src/pages/ManagerPage.tsx`](https://github.com/sawayaka143/cinema-ticketing-system/blob/main/frontend/src/pages/ManagerPage.tsx)<br>[`frontend/src/pages/AdminPage.tsx`](https://github.com/sawayaka143/cinema-ticketing-system/blob/main/frontend/src/pages/AdminPage.tsx) |
+| **Admin panel** | **Works** | Manager & Admin panels (`/manager`, `/admin`) with 7-day occupancy/revenue report (< 30% / > 90% flags), responsive sales dashboard charts (`#179`), movie/hall/screening CRUD, QR check-in, refunds, sales Excel export, staff role management, and EN/KZ/RU UI (`#181`). | [`frontend/src/pages/ManagerPage.tsx`](https://github.com/sawayaka143/cinema-ticketing-system/blob/main/frontend/src/pages/ManagerPage.tsx)<br>[`frontend/src/pages/AdminPage.tsx`](https://github.com/sawayaka143/cinema-ticketing-system/blob/main/frontend/src/pages/AdminPage.tsx) |
 
 ### Screenshots
 
@@ -119,29 +117,27 @@ Live production screenshots captured from [https://cinema-web-zeta.vercel.app](h
 
 ### How we used AI
 
-*(Matches [`AI_USAGE.md`](https://github.com/sawayaka143/cinema-ticketing-system/blob/main/AI_USAGE.md). Each team member is responsible for documenting their own AI usage.)*
-
 | AI tool | Used for | What we checked or changed |
 |---|---|---|
 | **Claude Code & Antigravity** (Gemini 4 Hydrogen, Opus 5.5, Neon, Fable 5.2, 3.8 Flash, Haiku) — *Aldiyar Yeskenov* | UI/UX layout planning (Kino.kz mood board), React/TypeScript component scaffolding, mobile viewport optimization (360–430px), EN/KZ/RU i18n, FastAPI endpoint scaffolding, `pytest` generation, and debugging production API latency | Verified every UI change visually in desktop and mobile viewports, closed UX gaps manually, corrected AI-generated Kazakh/Russian strings, enforced `ui/` primitives, and ran `ruff`, `pytest`, `oxlint`, `tsc -b`, and `vite build` before merging. |
 | **Spec-review & grilling skills** — *Aldiyar Yeskenov* | Stress-testing GitHub issue specs and edge cases (hold expiry, seat conflicts, error states) before writing code | Added missing UX controls (e.g., Cancel Hold button), aligned all endpoints with `docs/schema-decisions.md`, and rejected unnecessary abstractions. |
+| **Claude Code** (Opus 5.5) — *Sanzhar Saparkhan* | Backend features (hold/expiry, customer & staff refunds, QR check-in, manager/admin APIs, sales & `.xlsx` export, poster upload), Three.js + GSAP 3D hall view, admin panel frontend & RU/KZ translation (109 keys), and Demo Kaspi QR payment | Read every diff; ran `ruff`, `pytest` on a fresh migrated DB, and regenerated `openapi.json`/`schema.d.ts`; fixed SQLAlchemy autoflush 409 bug (`bookings.py`), UTC-vs-Almaty sales grouping, chart scales, and rejected Kaspi impersonation in favor of a clearly labelled demo. |
 | **Claude (claude.ai agent mode + Codespace, Claude Code)** (Opus 5.5) — *Zhakhongir Shakarbekov* | Database table design review with the team (→ migrations #25, #26), admin panel frontend and test data with Sanzhar (#138), 3D hall plan and ticket type per seat (#134), bank card form with Luhn check (#140), family/group −10% deals with tests (#142), catalog filters (#174), hall/genre translations, movie-page day pills and the console 401 fix (#175), local Supabase + Codespace setup | Read every diff, tested each flow by hand in a local Codespace build (e.g. 2 adult + 2 child → 7 650 ₸, −850 ₸), ran `ruff`, `pytest`, `oxlint`, `tsc -b` and `vite build`, regenerated `openapi.json` / `schema.d.ts`, fixed AI mistakes (line length, stacked PR base, lost letters in the search box), checked the 401 in the Network tab before and after the fix; card data never leaves the browser. |
 
 ### How we tested
 
 | Test | What we checked | Result |
 |---|---|---|
-| **Backend test suite (`pytest`)** | 260 collected test cases across 24 test modules (`backend/tests/`): booking holds/409 conflicts, hold expiry, simulated card & Kaspi QR payment, saved cards, staff check-in/refunds, overlap exclusion, and dependency sync | **Pass** (verified in CI on `main`) |
+| **Backend test suite (`pytest`)** | 266 collected test cases across 24 test modules (`backend/tests/`): booking holds/409 conflicts, hold expiry, simulated card & Kaspi QR payment, customer & staff refunds, saved cards, staff check-in, overlap exclusion, and dependency sync | **Pass** (verified in CI on `main`) |
 | **Database migrations (`alembic`)** | Full `alembic upgrade head` → `downgrade base` → `upgrade head` cycle against Postgres | **Pass** (verified in CI) |
 | **Backend lint & format (`ruff`)** | `ruff check .` and `ruff format --check .` | **Pass** (verified in CI) |
 | **API contract & Frontend build** | `openapi.json` ↔ `frontend/src/api/schema.d.ts` sync, `oxlint`, `tsc -b` (strict TypeScript), and `vite build` | **Pass** (verified in CI) |
+| **Browser & visual checks** | Manual and agent-driven checks on desktop and 390px mobile viewports (booking flow, 3D IMAX view, admin panel, EN/KZ/RU i18n, and screenshot inspection) | **Pass** |
 
 ## 8. Known problems and plan until the final
 
 | Problem or task | Who | Priority | Deadline |
 |---|---|---|---|
-| Complete individual sections in `AI_USAGE.md` | Sanzhar, Aiaulym | High | Before Friday 09:00 |
-| Add `e2e/` Playwright smoke tests and PostHog booking-funnel analytics | Aldiyar | Medium | Week 14–15 |
-| Rehearse 9 defence questions (`docs/status-checks/final-defence.md`) and live demo | Whole team | High | Week 15 Demo |
+| Fill in Aiaulym's AI section in `AI_USAGE.md` | Aiaulym | High | Week 14–15 |
 
 - [x] We confirm that everything in this report is true and can be found in our GitHub repository.

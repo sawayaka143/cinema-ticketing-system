@@ -9,6 +9,7 @@ Each team member is responsible for keeping their own section accurate and hones
 
 - **AI harnesses & tools:** Claude Code, Antigravity (including browser-pane screenshot/HTML inspection and Matt Pocock's engineering agent skills for spec review and code quality).
 - **Models used:** Gemini 4 Hydrogen (primary), Opus 5.5, Neon, Fable 5.2, 3.8 Flash, Haiku.
+- **Also used:** a spec-review ("grilling") skill to stress-test issue specs (hold expiry, seat conflicts, error states) before coding. It led to extra UX controls such as a Cancel Hold button, and I rejected abstractions we did not need.
 - **Used for:**
   - **UI/UX design & frontend implementation:** Shared Kino.kz screenshots as a mood board to plan the editorial cinema aesthetic, scaffold React + TypeScript components, build EN/KZ/RU i18n, and polish desktop and mobile viewports (360–430px) using browser-pane screenshots and targeted HTML inspection.
   - **Planning & spec review:** Used grilling prompts on specs and GitHub issues to catch edge cases before implementation.
@@ -44,10 +45,30 @@ Each team member is responsible for keeping their own section accurate and hones
 
 ---
 
+## Sanzhar Saparkhan (`@Sanzhar872`)
+
+- **AI harnesses & tools:** Claude Code.
+- **Models used:** Claude Opus 5.5.
+- **Used for:**
+  - **Backend features:** hold/expiry, customer and staff refunds, QR check-in, manager/admin APIs, sales and `.xlsx` export, poster upload.
+  - **Frontend:** Three.js + GSAP 3D hall view, admin panel frontend, RU/KZ admin translation (109 keys), demo Kaspi QR payment.
+- **What I checked or changed:**
+  - Read every diff; ran `ruff` and `pytest` on a fresh migrated database; regenerated `openapi.json` and `schema.d.ts`.
+  - Fixed an SQLAlchemy autoflush bug that caused a wrong 409 in `bookings.py`, UTC-vs-Almaty sales grouping and chart scales.
+  - Rejected an AI draft that imitated Kaspi branding; we ship a clearly labelled demo instead.
+
+---
+
+## Tileuzhan Aiaulym (`@Ayalammn`)
+
+- **Contribution:** styled 404 Not Found page (`NotFound.tsx`, #186).
+- **AI tools, models, what was checked:** _To be filled in by Aiaulym (she must state honestly which AI tools she used, if any, and what she checked or changed)._
+
+---
+
 ## Other Team Members
 
-*(Teammates: please add your own section via an assigned issue and PR.)*
+*(Not part of the end-term team table; add a section via an assigned issue and PR if you used AI in this repo.)*
 
-- **Sanzhar Saparkhan (`@Sanzhar872`):** _Pending_
 - **Ulan Abiltayev (`@Ransa19`):** _Pending_
 - **Akzhol Idakhan (`@akzhol01`):** _Pending_
